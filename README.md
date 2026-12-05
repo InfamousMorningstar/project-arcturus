@@ -8,7 +8,9 @@
 
 <br/>
 
-**A**ll-seeing **R**eal-time **C**onsole for **T**racking **U**ptime, **R**esources, **U**sers & **S**treams
+**A**lways **R**emembers, **C**onstantly **T**racks, **U**sually **R**eports, **U**nless **S**abotaged
+
+<sub><i>Fun fact: "Arcturus" is Greek for <b>Guardian of the Bear</b>, the brightest star in the northern sky.</i></sub>
 
 <br/>
 
@@ -131,7 +133,7 @@ flowchart LR
 
 ## 🖥️ ARCTURUS: the dashboard
 
-**A**ll-seeing **R**eal-time **C**onsole for **T**racking **U**ptime, **R**esources, **U**sers & **S**treams.
+**A**lways **R**emembers, **C**onstantly **T**racks, **U**sually **R**eports, **U**nless **S**abotaged.
 
 A single-file, zero-framework web dashboard styled like a military ops center, because if I'm going to stare at server stats, it should feel like I'm about to launch something.
 

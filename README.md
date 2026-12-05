@@ -8,6 +8,10 @@
 
 <br/>
 
+**A**ll-seeing **R**eal-time **C**onsole for **T**racking **U**ptime, **R**esources, **U**sers & **S**treams
+
+<br/>
+
 ![TrueNAS](https://img.shields.io/badge/TrueNAS-26.0-0095D5?style=for-the-badge&logo=truenas&logoColor=white)
 ![ZFS](https://img.shields.io/badge/ZFS-RAIDZ2-2A2A2A?style=for-the-badge&logo=openzfs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-30%2B_containers-2496ED?style=for-the-badge&logo=docker&logoColor=white)
@@ -126,6 +130,8 @@ flowchart LR
 - **Secrets live on the server**, never in git, never in chat.
 
 ## 🖥️ ARCTURUS: the dashboard
+
+**A**ll-seeing **R**eal-time **C**onsole for **T**racking **U**ptime, **R**esources, **U**sers & **S**treams.
 
 A single-file, zero-framework web dashboard styled like a military ops center, because if I'm going to stare at server stats, it should feel like I'm about to launch something.
 

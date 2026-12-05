@@ -1,0 +1,118 @@
+{
+ "updated": "Fri Dec 4 11:10",
+ "hhour": "ZERODARK COMPLETE \u00b7 FRI DEC 4",
+ "stages": [
+  {
+   "id": "p0",
+   "name": "Pool performance fixes",
+   "short": "POOL FIXES",
+   "status": "done",
+   "when": "Sun Nov 29",
+   "note": "ARC tunables, qBit POSIX I/O, PIA region (CHG-2026-032)"
+  },
+  {
+   "id": "p1",
+   "name": "Backups & baseline",
+   "short": "BACKUPS",
+   "status": "done",
+   "when": "Sun Nov 29",
+   "note": "config snapshots, Radarr/Sonarr backups, baseline counts"
+  },
+  {
+   "id": "pilot",
+   "name": "Pilot copy (verified)",
+   "short": "PILOT",
+   "status": "done",
+   "when": "Sun Nov 29",
+   "note": "10 folders, 47 GB, 58/58 match"
+  },
+  {
+   "id": "movies",
+   "name": "Copy movies",
+   "short": "MOVIES",
+   "status": "done",
+   "when": "done Tue Dec 1 9:10 am",
+   "note": "27.80 TB, 23,071 files, every file checksum-verified"
+  },
+  {
+   "id": "downloads",
+   "name": "Downloads: copy unique + hardlink duplicates",
+   "short": "DOWNLOADS",
+   "status": "done",
+   "when": "done Wed Dec 2 12:55 am",
+   "note": "3.64 TB copied + 12.14 TB hardlinked (no space) \u00b7 7 skipped files (Sonarr upgrades) \u2192 prep pass"
+  },
+  {
+   "id": "prep",
+   "name": "Cutover prep: delta pass, snapshots, backups",
+   "short": "PREP",
+   "status": "done",
+   "when": "done Wed Dec 2 10:07 am",
+   "note": "delta 0 errors (23 copied, 35 linked) \u00b7 snapshots + app backups + baselines \u00b7 1 orphan (old Jurassic World remux, 39 GB) in _zerodark-review"
+  },
+  {
+   "id": "gonogo",
+   "name": "Go / no-go check",
+   "short": "GO/NO-GO",
+   "status": "done",
+   "when": "done Thu Dec 3 12:40 pm",
+   "note": "copy done, 0 errors, 5.1 TB free, pools healthy (6 am window missed \u2192 run at midday)"
+  },
+  {
+   "id": "cutover",
+   "name": "Cutover: stop apps, re-layout, remap app paths",
+   "short": "CUTOVER",
+   "status": "done",
+   "when": "done Thu Dec 3 12:45\u20131:01 pm",
+   "note": "~16 min re-layout + remap \u00b7 tank/Media/zerodark \u00b7 qBit 7,254 paths rewritten"
+  },
+  {
+   "id": "xseed",
+   "name": "Convert 36,580 cross-seed symlinks \u2192 hardlinks",
+   "short": "HARDLINKS",
+   "status": "done",
+   "when": "done Thu Dec 3 12:51 pm",
+   "note": "34,872 hardlinks + 1,777 files (1.58 TB) copied \u00b7 172 old-only seeds let go"
+  },
+  {
+   "id": "tests",
+   "name": "A\u2013Z tests (counts, seeding, hardlinks, playback, test grab)",
+   "short": "TESTS",
+   "status": "done",
+   "when": "done Thu Dec 3 1:05 pm",
+   "note": "counts = baseline (Radarr 4,969 \u00b7 Sonarr 14,483 \u00b7 Plex 4,972/316 \u00b7 Jellyfin 14,316 eps) \u00b7 health clean \u00b7 playback read OK"
+  },
+  {
+   "id": "delmov",
+   "name": "Delete old Movies dataset (27.85 TB)",
+   "short": "DELETE MOVIES",
+   "status": "done",
+   "when": "done Thu Dec 3 9:10 pm",
+   "note": "25.3 TB destroyed (space frees in the background) \u00b7 tank \u2192 ~74%"
+  },
+  {
+   "id": "deldl",
+   "name": "Delete old Downloads dataset (19.3 TB)",
+   "short": "DELETE DOWNLOADS",
+   "status": "done",
+   "when": "done Fri Dec 4 8:12 am",
+   "note": "17.6 TB destroyed after checks (qBit all on new paths, hardlink imports confirmed) \u00b7 tank \u2192 ~61%"
+  },
+  {
+   "id": "harden",
+   "name": "Harden: cross-seed inject, Watchtower back on, docs",
+   "short": "HARDEN",
+   "status": "done",
+   "when": "done Fri Dec 4 11:05 am",
+   "note": "Watchtower back on \u00b7 old /movies /tv mounts removed (5 apps, 0 old-path refs) \u00b7 @pre-zerodark snapshots + 165 dead cross-seeds removed \u00b7 docs updated"
+  },
+  {
+   "id": "orphans",
+   "name": "Old Remux leftovers (2 movies, 61 GB)",
+   "short": "LEFTOVERS",
+   "status": "done",
+   "when": "done Fri Dec 4 11:10 am",
+   "note": "2 old Remuxes deleted (61 GB) \u00b7 current Bluray copies kept"
+  }
+ ]
+}

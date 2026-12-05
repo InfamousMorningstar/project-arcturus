@@ -1,0 +1,99 @@
+# RECON · the *arr stack. Radarr/Sonarr/Bazarr see the whole media dataset as /data
+# so a finished download is hardlinked into the library instantly (no copy, no double space).
+networks:
+  media:
+    external: true
+
+x-env: &env
+  PUID: "568"
+  PGID: "568"
+  UMASK: "002"
+  TZ: "America/Edmonton"
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    ports:
+      - "9696:9696"
+    volumes:
+      - /mnt/app-pool/config/prowlarr:/config
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    ports:
+      - "7878:7878"
+    volumes:
+      - /mnt/app-pool/config/radarr:/config
+      - /mnt/tank/Media/zerodark:/data
+      - /mnt/ultra:/ultra        # seedbox mount (legacy)
+    depends_on:
+      - prowlarr
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    ports:
+      - "8989:8989"
+    volumes:
+      - /mnt/app-pool/config/sonarr:/config
+      - /mnt/tank/Media/zerodark:/data
+      - /mnt/ultra:/ultra        # seedbox mount (legacy)
+    depends_on:
+      - prowlarr
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    ports:
+      - "6767:6767"
+    volumes:
+      - /mnt/app-pool/config/bazarr:/config
+      - /mnt/tank/Media/zerodark:/data
+
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:latest
+    container_name: recyclarr
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    volumes:
+      - /mnt/app-pool/config/recyclarr:/config
+
+  tautulli:
+    image: lscr.io/linuxserver/tautulli:latest
+    container_name: tautulli
+    restart: unless-stopped
+    networks: [media]
+    environment: *env
+    ports:
+      - "8181:8181"
+    volumes:
+      - /mnt/app-pool/config/tautulli:/config
+
+  autobrr:
+    image: ghcr.io/autobrr/autobrr:latest
+    container_name: autobrr
+    user: "568:568"
+    restart: unless-stopped
+    networks: [media]
+    environment:
+      - TZ=America/Edmonton
+      - AUTOBRR__HOST=0.0.0.0
+    volumes:
+      - /mnt/app-pool/config/autobrr:/config
+    ports:
+      - "7474:7474"

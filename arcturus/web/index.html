@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCTURUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--fh:'Chakra Petch',system-ui,sans-serif;--fd:'JetBrains Mono',ui-monospace,monospace;--paper:#efede6;--card:#f6f5f0;--ink:#111111;--mute:#55544d;--line:#d9d6cc;--grid:#ddd9cf;--red:#b3122b;--ok:#4f7a5c;--amber:#a7782d;--good:#4f7a5c;--warn:#a7782d;--bad:#a8463d}
+html[data-theme=night]{--paper:#0c0e0f;--card:#131618;--ink:#e6e3da;--mute:#a9a79f;--line:#272b2e;--grid:#23272a;--red:#ff4157;--ok:#86a98f;--amber:#c9a361;--good:#86a98f;--warn:#c9a361;--bad:#cd7468}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.tbtn{font-family:var(--fh);font-weight:700;font-size:20px;padding:2px 12px;border:2px solid var(--ink);letter-spacing:.5px;line-height:1.2}.tbtn:hover{background:var(--ink);color:var(--paper)}
+.g2>*,.g3>*,.kpis>*{min-width:0}
+html,body{transition:background .4s,color .4s}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--fd);font-size:14px;line-height:1.55}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--red)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);padding:3px 9px;cursor:pointer;letter-spacing:.5px}
+button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ban{background:var(--red);color:#fff;text-align:center;font-weight:700;letter-spacing:3px;padding:5px 0;font-size:13px;position:relative;overflow:hidden}
+.ban::after{content:"";position:absolute;top:0;left:-30%;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:sweep 6s linear infinite}
+@keyframes sweep{to{left:130%}}
+#stale{display:none;background:#000}
+.wrap{max-width:1480px;margin:0 auto;padding:22px 28px 36px;display:flex;flex-direction:column;gap:22px}
+.k{color:var(--mute)}.r{color:var(--bad)}.b{font-weight:700}.ok{color:var(--good)}.am{color:var(--warn)}.kpi .v.r,.kpi .v.am,.kpi .v.ok,.stat .v.r,.stat .v.am{transition:color .4s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row>span:last-child{text-align:right}
+h2{font-family:var(--fh);font-weight:700;font-size:16px;letter-spacing:2px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2 small{font-family:var(--fd);font-weight:400;letter-spacing:.5px;color:var(--mute);font-size:12px}
+h2.alert{color:var(--red);border-color:var(--red)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:26px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.top h1{margin:4px 0 0;font-family:var(--fh);font-size:clamp(38px,8vw,60px);letter-spacing:clamp(6px,1.6vw,14px);line-height:1}
+.stat{display:flex;gap:24px;flex-wrap:wrap}.stat .l{font-family:var(--fh);font-weight:600;font-size:12px;letter-spacing:1px;color:var(--mute)}.stat .v{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700}
+@keyframes pulse{50%{opacity:.25}}
+.live{color:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.bar2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2px solid var(--ink)}
+nav{display:flex;flex-wrap:wrap}
+nav a{padding:9px 13px 7px;font-family:var(--fh);font-weight:700;letter-spacing:1.5px;font-size:14px;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;color:var(--mute)}
+nav a.on{color:var(--ink);border-color:var(--ink);background:var(--paper)}
+nav a .badge{display:inline-block;min-width:16px;padding:0 4px;margin-left:5px;background:var(--red);color:#fff;font-size:12px;letter-spacing:0;text-align:center}
+.ctl{font-family:var(--fh);font-weight:600;display:flex;gap:14px;align-items:center;padding-bottom:6px;font-size:12px;letter-spacing:1px;color:var(--mute);flex-wrap:wrap}
+.ctl .grp{display:flex;gap:0}.ctl .grp button{border-right-width:0}.ctl .grp button:last-child{border-right-width:1px}
+.tab{display:none;flex-direction:column;gap:24px;animation:fade .35s ease}
+.tab.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);padding:12px 12px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.kpi .l{font-family:var(--fh);font-weight:600;font-size:12px;letter-spacing:1px;color:var(--mute)}.kpi .v{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;line-height:1.1}.kpi .v small{font-size:14px;color:var(--mute);font-weight:400;margin-left:3px}
+.kpi .a{font-size:12px;color:var(--mute)}
+.kpi canvas{width:100%;height:34px;margin-top:4px}
+.chart{width:100%;height:190px;display:block;background:var(--card);border:1px solid var(--line);cursor:crosshair}
+.chart.tall{height:240px}.chart.short{height:120px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.bar{height:6px;background:var(--line);margin:3px 0 6px;overflow:hidden}.bar>div{height:6px;background:var(--ink);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.thick{height:14px}.bar.thick>div{height:14px}
+.shimmer>div{background-image:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.35) 50%,rgba(255,255,255,0) 100%);background-size:200px 100%;background-repeat:no-repeat;animation:shim 1.6s linear infinite}
+@keyframes shim{from{background-position:-200px 0}to{background-position:calc(100% + 200px) 0}}
+.cores{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}
+.core{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.core .t{height:54px;background:var(--line);position:relative}.core .t>div{position:absolute;bottom:0;left:0;right:0;background:var(--ink);transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.disks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.disk{background:var(--card);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:4px}
+.disk canvas{width:100%;height:46px}
+.stream{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:6px;animation:fade .4s ease}
+.stream.tc{border-left-color:var(--red)}
+.stream .tt{font-size:17px;font-weight:700}
+.pill{font-family:var(--fh);font-weight:600;display:inline-block;padding:1px 6px;border:1px solid var(--ink);font-size:12px;letter-spacing:.5px;margin-right:6px;white-space:nowrap}
+.pill.r{border-color:var(--bad);color:var(--bad)}.pill.ok{border-color:var(--good);color:var(--good)}.pill.am{border-color:var(--warn);color:var(--warn)}.pill.k{border-color:var(--line);color:var(--mute)}
+.streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-family:var(--fh);font-weight:600;color:var(--mute);font-size:12px;letter-spacing:1px;white-space:nowrap}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:1px}
+.dot.live{background:var(--red);animation:pulse 1.2s ease-in-out infinite}.dot.ok{background:var(--ok)}.dot.off{background:var(--line)}
+.big{font-size:64px;font-weight:700;line-height:1}
+.empty{padding:22px;border:1px dashed var(--line);text-align:center;color:var(--mute)}
+.stack{display:flex;height:14px;gap:2px}.stack>div{transition:flex .8s ease}
+.hbar{display:flex;align-items:center;gap:8px}.hbar .t{flex:1;height:8px;background:var(--line)}.hbar .t>div{height:8px;background:var(--ink);transition:width .8s ease}
+.heat{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}.heat div{height:34px;background:var(--ink);transition:opacity .8s}
+.heatl{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
+.feed .ev{display:grid;grid-template-columns:104px 112px 1fr auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center;animation:fade .5s ease}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:2px solid var(--ink);padding-top:10px;font-size:13px;color:var(--mute)}
+body.kiosk{font-size:16px;cursor:none}body.kiosk nav,body.kiosk .ctl .grp.rng,body.kiosk footer{display:none}body.kiosk .wrap{max-width:none}
+body.kiosk .kpi .v{font-variant-numeric:tabular-nums;font-size:38px}body.kiosk .chart{height:260px}
+#kbar{display:none;height:3px;background:var(--red);width:0}
+body.kiosk #kbar{display:block}
+@media (max-width:600px){.g2{grid-template-columns:1fr}.wrap{padding:18px 14px}nav a{padding:8px 8px 6px;letter-spacing:1px}.feed .ev{grid-template-columns:84px 1fr}.feed .ev .src,.feed .ev .kd{display:none}}
+.aegis{max-width:1424px;margin:14px auto 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mute);padding:9px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:start}.aegis .ah{font-family:var(--fh);font-weight:700;letter-spacing:2px;font-size:15px;white-space:nowrap}.aegis .as{font-family:var(--fh);font-weight:700;letter-spacing:1px;font-size:12px;margin-top:2px}.aegis .at{white-space:pre-line}.aegis .af{grid-column:2;display:flex;flex-direction:column;gap:2px;font-size:13px}.aegis .am2{grid-column:1/-1;font-size:12px;color:var(--mute);text-align:right}@media(max-width:700px){.aegis{grid-template-columns:1fr;margin:10px}.aegis .af{grid-column:1}}
+</style>
+</head>
+<body>
+<div class="ban">RESTRICTED // ARCTURUS // EYES ONLY</div>
+<div class="ban" id="stale">DATA LINK LOST — LAST CONTACT <span id="staleAge"></span> AGO</div>
+<div id="kbar"></div>
+<div class="wrap">
+<header class="top">
+<div><div class="k" style="font-size:13px;letter-spacing:1px;font-family:var(--fh);font-weight:600" id="dtg">SITREP · DTG —</div><h1>ARCTURUS</h1></div>
+<div class="stat">
+<div><div class="l">READINESS</div><div class="v" id="defcon">—</div></div>
+<div><div class="l">UNITS UP</div><div class="v" id="unitsUp">—</div></div>
+<div><div class="l">WATCHING</div><div class="v" id="hWatch">—</div></div>
+<div><div class="l">DRIVES</div><div class="v" id="hDrives">—</div></div>
+<div><div class="l">UPTIME</div><div class="v" id="uptime">—</div></div>
+<div><div class="l">LINK</div><div class="v live" id="link">● LIVE</div></div>
+<div><div class="l">LOCAL (ABT)</div><div class="v r" id="clock">—</div></div>
+<div><div class="l">THEME</div><button class="v tbtn" id="themeBtn" title="Switch day / night (AUTO is in the row under the tabs)">☾ NIGHT</button></div>
+</div>
+</header>
+
+<div class="bar2">
+<nav id="nav">
+<a href="#overview" data-t="overview">OVERVIEW</a>
+<a href="#net" data-t="net">NETWORK</a>
+<a href="#media" data-t="media">MEDIA<span class="badge" id="bMedia" hidden></span></a>
+<a href="#intel" data-t="intel">INTEL</a>
+<a href="#pipeline" data-t="pipeline">PIPELINE<span class="badge" id="bPipe" hidden></span></a>
+<a href="#comms" data-t="comms">COMMS</a>
+<a href="#convoy" data-t="convoy">CONVOY</a>
+<a href="#units" data-t="units">UNITS</a>
+<a href="#medic" data-t="medic">MEDIC<span class="badge" id="bMedic" hidden></span></a>
+<a href="#zerodark" data-t="zerodark">ZERODARK</a>
+</nav>
+<div class="ctl">
+<span>HISTORY</span><span class="grp rng" id="rng"><button data-r="24h" class="on">24H</button><button data-r="7d">7D</button><button data-r="30d">30D</button></span>
+<span>THEME</span><span class="grp" id="thm"><button data-m="auto" class="on">AUTO</button><button data-m="day">DAY</button><button data-m="night">NIGHT</button></span>
+<a href="?kiosk=1" class="k" title="Wall mode: rotates tabs, big text">WALL MODE ↗</a>
+</div>
+</div>
+
+<div class="aegis" id="aegis" hidden><div><div class="ah">AEGIS</div><div class="as" id="agStatus">—</div></div><div class="at" id="agText"></div><div class="af" id="agFind"></div><div class="am2" id="agMeta"></div></div>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="tab" id="t-overview">
+<div class="kpis">
+<div class="kpi"><span class="l">CPU</span><span class="v" id="kCpu">—</span><span class="a" id="aCpu"></span><canvas id="sCpu"></canvas></div>
+<div class="kpi"><span class="l">LOAD 1M</span><span class="v" id="kLoad">—</span><span class="a" id="aLoad"></span><span class="k" id="kLoad2"></span></div>
+<div class="kpi"><span class="l">RAM AVAIL</span><span class="v" id="kRam">—</span><span class="a" id="aRam"></span><span class="k" id="kArc"></span></div>
+<div class="kpi"><span class="l">NET ↑ / ↓</span><span class="v" id="kNet">—</span><span class="a" id="aNet"></span><canvas id="sNet"></canvas></div>
+<div class="kpi"><span class="l">TANK WRITE</span><span class="v" id="kTank">—</span><span class="a" id="aTank"></span><canvas id="sTank"></canvas></div>
+<div class="kpi"><span class="l">CONVOY ↑</span><span class="v" id="kQb">—</span><span class="a" id="aQb"></span><canvas id="sQb"></canvas></div>
+<div class="kpi"><span class="l">WATCHING NOW</span><span class="v" id="kStreams">—</span><span class="a" id="aStreams"></span><span class="k" id="kStreams2"></span></div>
+<div class="kpi"><span class="l">ZERODARK</span><span class="v r" id="kZd">—</span><span class="a" id="aZd"></span><canvas id="sZd"></canvas></div>
+<div class="kpi"><span class="l">TANK FULL (90%)</span><span class="v" id="kFull">—</span><span class="a" id="aFull"></span></div>
+<div class="kpi"><span class="l">MEDIC</span><span class="v" id="kMedic">—</span><span class="a" id="aMedic"></span></div>
+</div>
+<div class="g3">
+<div><h2>1 · SITUATION — HOST</h2><div id="host"></div></div>
+<div><h2>2 · TERRAIN — POOLS</h2><div id="pools"></div></div>
+<div><h2>3 · NOW PLAYING <small id="npCount"></small></h2><div id="npMini"></div><h2 style="margin-top:20px">4 · LATEST COMMS <small><a href="#comms">ALL →</a></small></h2><div class="feed" id="commsMini"></div></div>
+</div>
+<div class="g2">
+<div><h2>5 · SCORECARD <small id="scoreLbl">24 H · NOW · AVG · MIN · PEAK</small></h2><div class="scroll"><table><thead><tr><th>METRIC</th><th class="n">NOW</th><th class="n">AVG</th><th class="n">MIN</th><th class="n">PEAK</th><th>TREND</th></tr></thead><tbody id="score"></tbody></table></div></div>
+<div><h2>6 · RECON — LIBRARY <small>5 MIN</small></h2><div id="recon"></div><h2 class="alert" style="margin-top:22px">7 · FRICTION — OPEN ITEMS</h2><div id="friction"></div></div>
+</div>
+</section>
+
+<!-- ============ NETWORK & DISKS ============ -->
+<section class="tab" id="t-net">
+<div class="g2">
+<div><h2>NETWORK enp3s0 <small>LIVE · 5 MIN · 1 s</small></h2><canvas class="chart tall" id="cNet"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>UP (TX)</span><span><i style="background:var(--red)"></i>DOWN (RX)</span><span id="netNow"></span></div></div>
+<div><h2>NETWORK <small id="lNet24">24 H</small></h2><canvas class="chart tall" id="cNet24"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>UP</span><span><i style="background:var(--red)"></i>DOWN</span><span id="net24s"></span></div></div>
+</div>
+<div><h2>PERIMETER <small>VPN · TAILSCALE · TUNNELS · 10 MIN</small></h2><div class="g3" id="perim"></div></div>
+<div class="g2">
+<div><h2>TANK THROUGHPUT <small>LIVE · 5 MIN</small></h2><canvas class="chart" id="cTank"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>WRITE</span><span><i style="background:var(--red)"></i>READ</span><span id="tankNow"></span></div></div>
+<div><h2>CPU <small>LIVE · PER CORE</small></h2><canvas class="chart short" id="cCpu"></canvas><div class="cores" id="cores" style="margin-top:12px"></div></div>
+</div>
+<div><h2>DRIVE BAYS <small>READ / WRITE · LAST 60 s · TEMP EVERY 2 MIN</small></h2><div class="disks" id="disks"></div></div>
+<div class="g2">
+<div><h2>DRIVE TEMPERATURES <small>24 H · °C</small></h2><canvas class="chart tall" id="cTemps"></canvas><div class="legend" id="tempLegend"></div></div>
+<div><h2>TEMPERATURE SCORECARD <small>24 H</small></h2><div class="scroll"><table><thead><tr><th>DRIVE</th><th class="n">NOW</th><th class="n">AVG</th><th class="n">MIN</th><th class="n">MAX</th></tr></thead><tbody id="tempT"></tbody></table></div></div>
+</div>
+<div class="g2">
+<div><h2>CPU · LOAD <small id="lCpu24">24 H</small></h2><canvas class="chart tall" id="cCpu24"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>CPU %</span><span><i style="background:var(--red)"></i>LOAD ×10</span></div></div>
+<div><h2>TANK I/O <small id="lTank24">24 H</small></h2><canvas class="chart tall" id="cTank24"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>WRITE</span><span><i style="background:var(--red)"></i>READ</span></div></div>
+</div>
+<div><h2>POOL GROWTH <small>tank ALLOCATED · 15-MIN · UP TO 30 D</small></h2><canvas class="chart" id="cPool"></canvas><div class="legend" id="poolLeg"></div></div>
+</section>
+
+<!-- ============ MEDIA ============ -->
+<section class="tab" id="t-media">
+<div class="kpis">
+<div class="kpi"><span class="l">STREAMS</span><span class="v" id="mStreams">—</span><span class="a" id="mStreamsA"></span></div>
+<div class="kpi"><span class="l">TRANSCODING</span><span class="v" id="mTc">—</span></div>
+<div class="kpi"><span class="l">BANDWIDTH</span><span class="v" id="mBw">—</span></div>
+<div class="kpi"><span class="l">REMOTE</span><span class="v" id="mRemote">—</span></div>
+<div class="kpi"><span class="l">MOVIES</span><span class="v" id="mMovies">—</span><span class="k" id="mMovies2"></span></div>
+<div class="kpi"><span class="l">EPISODES</span><span class="v" id="mEps">—</span><span class="k" id="mEps2"></span></div>
+</div>
+<div><h2>NOW PLAYING <small id="mSrc"></small></h2><div class="streams" id="streams"></div></div>
+<div class="g2">
+<div><h2>CONCURRENT STREAMS <small id="lStreams">24 H</small></h2><canvas class="chart" id="cStreams"></canvas></div>
+<div><h2>RECENT PLAYS <small>PLEX (TAUTULLI) · JELLYFIN ACTIVITY</small></h2><div id="recent"></div></div>
+</div>
+</section>
+
+<!-- ============ INTEL ============ -->
+<section class="tab" id="t-intel">
+<div class="kpis">
+<div class="kpi"><span class="l">PLEX HOURS</span><span class="v" id="iPlexH">—</span><span class="a" id="iRng1"></span></div>
+<div class="kpi"><span class="l">JELLYFIN HOURS</span><span class="v" id="iJfH">—</span><span class="a" id="iJfSince"></span></div>
+<div class="kpi"><span class="l">DIRECT PLAY</span><span class="v" id="iDp">—</span><span class="a">share of watch time · 30 D</span></div>
+<div class="kpi"><span class="l">TRANSCODE</span><span class="v r" id="iTc">—</span><span class="a">share of watch time · 30 D</span></div>
+<div class="kpi"><span class="l">PEAK HOUR</span><span class="v" id="iPeak">—</span><span class="a">busiest hour, 30 D</span></div>
+<div class="kpi"><span class="l">MOST CONCURRENT</span><span class="v" id="iConc">—</span><span class="a">Plex streams at once</span></div>
+</div>
+<div><h2>WATCH TIME BY HOUR OF DAY <small>30 D · PLEX + JELLYFIN · DARKER = BUSIER</small></h2><div class="heat" id="heat"></div><div class="heatl" id="heatl"></div></div>
+<div class="g2">
+<div><h2>TOP VIEWERS <small id="iRngU"></small></h2><div id="iUsers"></div></div>
+<div><h2>DAILY WATCH TIME <small>30 D · HOURS</small></h2><canvas class="chart" id="cDaily"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>PLEX</span><span><i style="background:var(--red)"></i>JELLYFIN (tracked by ARCTURUS)</span></div></div>
+</div>
+<div class="g3">
+<div><h2>TOP SHOWS</h2><div id="iTv"></div></div>
+<div><h2>TOP MOVIES</h2><div id="iMov"></div></div>
+<div><h2>PLATFORMS</h2><div id="iPlat"></div></div>
+</div>
+</section>
+
+<!-- ============ PIPELINE ============ -->
+<section class="tab" id="t-pipeline">
+<div class="kpis">
+<div class="kpi"><span class="l">ARR QUEUE</span><span class="v" id="pQ">—</span><span class="a" id="pQ2"></span></div>
+<div class="kpi"><span class="l">IMPORT BLOCKED</span><span class="v r" id="pBlk">—</span><span class="a">needs a human</span></div>
+<div class="kpi"><span class="l">DOWNLOADING</span><span class="v" id="pDl">—</span><span class="a" id="pDl2"></span></div>
+<div class="kpi"><span class="l">REQUESTS PENDING</span><span class="v" id="pReq">—</span><span class="a" id="pReq2"></span></div>
+<div class="kpi"><span class="l">ARRIVING · 7 D</span><span class="v" id="pCal">—</span><span class="a" id="pCal2"></span></div>
+</div>
+<div class="g2">
+<div><h2>UPCOMING <small>NEXT 7 DAYS · SONARR + RADARR</small></h2><div class="scroll"><table><thead><tr><th>WHEN</th><th>TYPE</th><th>TITLE</th><th></th></tr></thead><tbody id="calT"></tbody></table></div></div>
+<div><h2>ACTIVE DOWNLOADS <small>qBittorrent</small></h2><div class="scroll"><table><thead><tr><th>NAME</th><th style="width:30%">PROGRESS</th><th class="n">SPEED</th><th class="n">ETA</th></tr></thead><tbody id="dlT"></tbody></table></div></div>
+</div>
+<div><h2>ARR QUEUE <small id="qLbl">SONARR + RADARR · 60 s</small></h2><div class="scroll"><table><thead><tr><th>APP</th><th>TITLE</th><th>STATE</th><th class="n">LEFT</th><th class="n">ETA</th><th>MESSAGE</th></tr></thead><tbody id="queueT"></tbody></table></div></div>
+<div><h2>REQUESTS <small>SEERR (PLEX + JELLYFIN) · LATEST</small></h2><div class="scroll"><table><thead><tr><th>WHEN</th><th>SERVER</th><th>WHO</th><th>TITLE</th><th>REQUEST</th><th>MEDIA</th></tr></thead><tbody id="reqT"></tbody></table></div></div>
+</section>
+
+<!-- ============ COMMS ============ -->
+<section class="tab" id="t-comms">
+<div class="kpis" id="commsK"></div>
+<div><h2>COMMS LOG <small>EVERYTHING THAT HAPPENED · NEWEST FIRST · KEPT 400 EVENTS</small></h2><div class="chips" id="chips" style="margin-bottom:10px"></div><div class="feed" id="feed"></div></div>
+</section>
+
+<!-- ============ CONVOY ============ -->
+<section class="tab" id="t-convoy">
+<div class="kpis">
+<div class="kpi"><span class="l">TORRENTS</span><span class="v" id="qTot">—</span></div>
+<div class="kpi"><span class="l">SEEDING</span><span class="v" id="qSeed">—</span></div>
+<div class="kpi"><span class="l">UPLOAD</span><span class="v" id="qUp">—</span><span class="a" id="qUpA"></span></div>
+<div class="kpi"><span class="l">DOWNLOAD</span><span class="v" id="qDl">—</span></div>
+<div class="kpi"><span class="l">ALL-TIME ↑</span><span class="v" id="qAll">—</span></div>
+<div class="kpi"><span class="l">RATIO</span><span class="v" id="qRatio">—</span></div>
+</div>
+<div class="g2">
+<div><h2>TRANSFER <small>LIVE · 5 MIN</small></h2><canvas class="chart" id="cQb"></canvas><div class="legend"><span><i style="background:var(--ink)"></i>UPLOAD</span><span><i style="background:var(--red)"></i>DOWNLOAD</span></div></div>
+<div><h2>UPLOAD <small id="lQb24">24 H</small></h2><canvas class="chart" id="cQb24"></canvas><div class="legend"><span id="qb24s"></span></div></div>
+</div>
+<div class="g2">
+<div><h2>FLEET COMPOSITION</h2><div class="stack" id="catBar"></div><div id="cats" style="margin-top:8px"></div><div id="qinfo" style="margin-top:12px"></div></div>
+<div><h2>MOST ACTIVE <small>TOP 10 BY UPLOAD · 5 s</small></h2><div class="scroll"><table><thead><tr><th>NAME</th><th>CAT</th><th class="n">↑</th><th class="n">PEERS</th><th class="n">RATIO</th></tr></thead><tbody id="topT"></tbody></table></div></div>
+</div>
+</section>
+
+<!-- ============ UNITS ============ -->
+<section class="tab" id="t-units">
+<div><h2 id="uTitle">ORDER OF BATTLE <small>CPU / MEMORY · LAST 10 MIN · 15 s</small></h2>
+<div class="scroll"><table><thead><tr><th>UNIT</th><th>CONTAINER</th><th>CPU · 10 MIN</th><th class="n">CPU</th><th class="n">AVG</th><th>MEMORY · 10 MIN</th><th class="n">MEM</th></tr></thead><tbody id="unitT"></tbody></table></div></div>
+<div class="g2">
+<div><h2>DORMANT / STOPPED</h2><div id="stoppedL"></div></div>
+<div><h2>TERRAIN — DATASETS</h2><div id="datasets"></div></div>
+</div>
+</section>
+
+<!-- ============ MEDIC ============ -->
+<section class="tab" id="t-medic">
+<div class="kpis">
+<div class="kpi"><span class="l">DRIVES OK</span><span class="v" id="dOk">—</span><span class="a" id="dOk2"></span></div>
+<div class="kpi"><span class="l">BAD SECTORS</span><span class="v" id="dBad">—</span><span class="a">reallocated + pending + uncorrectable</span></div>
+<div class="kpi"><span class="l">NEW CRC ERRORS</span><span class="v" id="dCrc">—</span><span class="a" id="dCrc2"></span></div>
+<div class="kpi"><span class="l">OLDEST DRIVE</span><span class="v" id="dOld">—</span><span class="a" id="dOld2"></span></div>
+<div class="kpi"><span class="l">SSD WEAR</span><span class="v" id="dWear">—</span><span class="a" id="dWear2"></span></div>
+<div class="kpi"><span class="l">HOTTEST NOW</span><span class="v" id="dHot">—</span><span class="a" id="dHot2"></span></div>
+</div>
+<div><h2>DRIVE HEALTH <small id="medTs">SMART · EVERY 30 MIN</small></h2><div class="scroll"><table><thead><tr><th>DRIVE</th><th>MODEL</th><th>SMART</th><th>VERDICT</th><th class="n">POWER-ON</th><th class="n">REALLOC</th><th class="n">PENDING</th><th class="n">UNCORR</th><th class="n">CRC (NEW)</th><th class="n">WEAR / WRITTEN</th><th class="n">TEMP</th><th>LAST SELF-TEST</th></tr></thead><tbody id="medT"></tbody></table></div><div class="k" id="medNotes" style="margin-top:8px"></div></div>
+<div class="k">REALLOC / PENDING / UNCORR above 0 = the disk surface is wearing. CRC = data garbled on the cable or backplane (fix: reseat or replace the cable). Lifetime CRC counts are kept as a baseline; only <b>new</b> ones raise a flag. SSD WEAR = % of the rated write endurance used.</div>
+</section>
+
+<!-- ============ ZERODARK ============ -->
+<section class="tab" id="t-zerodark">
+<div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-end">
+<div><div class="k" style="letter-spacing:1px;font-family:var(--fh);font-weight:600" id="zHead">OPERATION ZERODARK · CHG-2026-031</div><div class="big r" id="zPct">—</div><div class="b" style="font-family:var(--fh);letter-spacing:1px" id="zStage"></div></div>
+<div style="flex:1;min-width:280px"><div class="bar thick shimmer"><div id="zBar" style="width:0;background:var(--red)"></div></div><div class="k" id="zLine"></div></div>
+</div>
+<div class="g2">
+<div><h2>COPY SPEED <small>LIVE · 5 MIN</small></h2><canvas class="chart tall" id="cZd"></canvas></div>
+<div><h2>COPY SPEED <small id="lZd24">24 H</small></h2><canvas class="chart tall" id="cZd24"></canvas></div>
+</div>
+<div><h2>STATUS <small>CURRENT TASK</small></h2><div class="g3" id="zStats"></div></div>
+<div><h2>TASKS <small id="zTaskLbl">ALL STAGES</small></h2><div class="scroll"><table><thead><tr><th>#</th><th>TASK</th><th>STATUS</th><th style="min-width:160px">PROGRESS</th><th>WHEN</th><th>NOTE</th></tr></thead><tbody id="zTasks"></tbody></table></div></div>
+</section>
+
+<footer><span id="foot">AWAITING FIRST CONTACT…</span><span>END SITREP · ARCTURUS · LAN ONLY · NO CREDENTIALS DISPLAYED</span></footer>
+</div>
+<div class="ban">RESTRICTED // ARCTURUS // EYES ONLY</div>
+
+<script>
+// app links: LAN address when the page is opened through the tunnel (ops.example.com)
+const LANHOST = /^(\d+\.\d+\.\d+\.\d+|localhost|truenas[\w.-]*)$/.test(location.hostname) ? location.hostname : '192.168.1.10';
+const H = 'http://' + LANHOST;
+const CODES = {
+ 'qbittorrent-vpn':['CONVOY',':8080'],'jellyfin':['BROADCAST','https://watch.example.com'],'ix-plex-plex-1':['ECHO',':32400/web'],
+ 'nginx-proxy-manager':['GATEKEEPER',':81'],'ix-tailscale-tailscale-1':['TUNNEL'],'cloudflared':['WORMHOLE-1'],'cloudflared-arcturus':['WORMHOLE-2'],
+ 'radarr':['RECON-M',':7878'],'sonarr':['RECON-T',':8989'],'prowlarr':['SIGINT',':9696'],'bazarr':['LINGUIST',':6767'],'autobrr':['INTERCEPT',':7474'],
+ 'cross-seed':['MIRROR'],'flood':['SCOPE',':3000'],'ix-recyclarr-recyclarr-1':['QUARTERMASTER'],'ix-maintainerr-maintainerr-1':['JANITOR',':30180'],
+ 'seerr-jellyfin':['REQUISITION-J','https://request.example.com'],'seerr':['REQUISITION-P','https://request.example.net'],'wizarr':['RECRUIT','https://invite.example.net'],
+ 'wizarr-db':['RECRUIT-DB'],'wizarr-redis':['RECRUIT-RDS'],'jellystat':['INTEL-J',':3001'],'jellystat-db':['INTEL-J-DB'],'tautulli':['INTEL-P',':8181'],
+ 'ix-immich-server-1':['ARCHIVE',':30041'],'ix-immich-machine-learning-1':['ARCHIVE-ML'],'ix-immich-pgvecto-1':['ARCHIVE-DB'],'ix-immich-redis-1':['ARCHIVE-RDS'],
+ 'ix-seafile-seafile-1':['VAULT'],'ix-seafile-mariadb-1':['VAULT-DB'],'ix-seafile-nginx-1':['VAULT-NGX'],'ix-seafile-redis-1':['VAULT-RDS'],
+ 'ix-traccar-traccar-1':['OVERWATCH',':30206'],'ix-traccar-postgres-1':['OVERWATCH-DB'],'ix-portainer-portainer-1':['COMMAND',':31015'],'ix-dozzle-dozzle-1':['WIRETAP',':30064'],
+ 'ix-scrutiny-scrutiny-1':['MEDIC-S',':31054'],'ix-filebrowser-filebrowser-1':['LOGISTICS',':30051'],'homarr':['HQ',':7575'],'centauri':['ARCTURUS',':7576'],
+ 'blackbox-collector':['BLACKBOX-C'],'blackbox-parser':['BLACKBOX-P'],'blackbox-datasette':['BLACKBOX-D'],'blackbox-tailscale':['BLACKBOX-T1'],
+ 'blackbox-datasette-tailscale':['BLACKBOX-T2'],'cdn-captain':['CAPTAIN'],'fivem-backup':['STRONGBOX'],'recyclarr':['QUARTERMASTER-OLD'],'claude':['GHOST-1'],'claude-assistant':['GHOST-2'],'watch-map':['CARTOGRAPHER']
+};
+const NOTES = [
+ ['VAULT (Seafile) client stalled since 11-17','open'],
+ ['INC-2026-015 buffering report (Toby)','awaiting user'],
+ ['Watchtower paused for ZERODARK','by design'],
+ ['NAS clock is PST (UTC-8) — Alberta = NAS + 2 h','note']
+];
+const KIND = {PLAY:'ok',STOP:'k',GRAB:'',IMPORT:'ok',COMPLETE:'ok',REQUEST:'am',UNIT:'k',ALERT:'r',FAIL:'r',DELETE:'am',RENAME:'k',NET:'am'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row = (k, v, cls = '') => `<div class="row"><span class="k">${esc(k)}</span><span class="${cls}">${v}</span></div>`;
+const n = x => (x ?? 0).toLocaleString('en-CA');
+const sp = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB/s' : b >= 1e3 ? (b / 1e3).toFixed(0) + ' KB/s' : (b || 0) + ' B/s';
+const by = b => b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : ((b || 0) / 1e6).toFixed(0) + ' MB';
+const dur = s => { if (s == null) return '—'; if (s < 60) return Math.round(s) + 's'; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? `${d}d ${h}h` : `${h}h ${Math.floor(s % 3600 / 60)}m`; };
+const t2 = d => d.toLocaleTimeString('en-CA', {hour: '2-digit', minute: '2-digit', hour12: false});
+const day = d => d.toLocaleDateString('en-CA', {weekday: 'short'}).toUpperCase();
+const dshort = d => d.toLocaleDateString('en-CA', {month: 'short', day: 'numeric'}).toUpperCase();
+const ago = ts => { const s = Date.now() / 1000 - ts; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+const html = (id, h) => { const e = $(id); if (e && e._h !== h) { e.innerHTML = h; e._h = h; } };
+const fx = (v, d = 1) => v == null || isNaN(v) ? '—' : (+v).toFixed(d);
+// ---- ZERODARK stages (CHG-2026-047): zd-stages.json lists every task; live tasks take % from the collector ----
+let ZS = null;
+function zdStages() { const Z = D && D.zerodark;
+ const st = ((ZS && ZS.stages) || []).map(x => ({...x}));
+ for (const x of st) {
+  if (x.live === 'movies' && Z) { x.pct = Z.phase === 'movies' ? Math.min(100, 100 * Z.copied_bytes / Z.total_movie_bytes) : 100; if (Z.phase !== 'movies') x.status = 'done'; }
+  if (x.live === 'downloads' && Z) { const d = Z.dl;
+   if (Z.phase === 'movies') { x.pct = 0; x.status = 'pending'; }
+   else if (d) { d.est = d.live ? Math.min(d.bytes_done, d.bytes_total) : (() => { const el = d.start && d.state_ts ? d.state_ts - d.start : 0, r = el > 600 ? d.bytes_done / el : 0; return Math.min(d.bytes_done + (r && D ? r * Math.max(0, Math.min(3600, D.ts - d.state_ts)) : 0), d.bytes_total); })(); x.pct = d.finished ? 100 : Math.min(99.9, 100 * d.est / d.bytes_total); x.status = d.finished ? 'done' : 'active'; } }
+  if (x.pct == null) x.pct = x.status === 'done' ? 100 : 0;
+ }
+ const ai = st.findIndex(x => x.status !== 'done');
+ return {st, ai, cur: ai >= 0 ? st[ai] : null, next: ai >= 0 ? st.slice(ai + 1).find(x => x.status !== 'done') : null, done: st.filter(x => x.status === 'done').length};
+}
+const ZPILL = {done: ['ok', 'DONE'], active: ['am', 'RUNNING'], pending: ['k', 'PENDING'], waiting: ['am', 'NEEDS GO'], blocked: ['r', 'BLOCKED'], failed: ['r', 'FAILED']};
+// ---- severity (CHG-2026-046): black = normal, ochre = high, brick = too high, sage = good ----
+// [warn, bad, dir]  dir 1 = higher is worse, -1 = lower is worse
+const TH = {cpu: [70, 90, 1], core: [70, 90, 1], load: [9, 14, 1], mem_avail: [8, 3, -1], temp: [42, 48, 1], cputemp: [80, 90, 1],
+ cap: [80, 90, 1], txg: [10, 60, 1], arc_hit: [85, 70, -1], ccpu: [50, 80, 1], zd5: [80, 20, -1], frag: [40, 60, 1], errors: [1, 1, 1], imp: [1, 5, 1]};
+function sev(k, v) { const t = TH[k]; if (!t || v == null || isNaN(v)) return ''; const [w, b, d] = t;
+ if (d > 0) return v >= b ? 'r' : v >= w ? 'am' : ''; return v <= b ? 'r' : v <= w ? 'am' : ''; }
+const sb = (k, v) => { const c = sev(k, v); return c === 'r' ? 'var(--bad)' : c === 'am' ? 'var(--warn)' : ''; };   // bar colour
+function paint(id, k, v) { const e = typeof id === 'string' ? $(id) : id; if (!e) return; e.classList.remove('r', 'am', 'ok'); const c = sev(k, v); if (c) e.classList.add(c); }
+// true min/max for a range: per-bucket _max/_min series (fallback to the averages) + the live 1-s buffer in 24 h view
+function mm(k) { const h = hser(k), hx = hser(k + '_max'), hn = hser(k + '_min');
+ const L = RANGE === '24h' && D && D.hist && D.hist[k] ? D.hist[k].filter(x => x != null) : [];
+ const pick = (a, b) => a.map((x, i) => b[i] != null ? b[i] : x);
+ const mx = stat(pick(h.data, hx.data).concat(L)), mn = stat(pick(h.data, hn.data).concat(L));
+ return {max: mx ? mx.max : null, min: mn ? mn.min : null}; }
+const stat = a => { const v = (a || []).filter(x => x != null); if (!v.length) return null; return {avg: v.reduce((s, x) => s + x, 0) / v.length, min: Math.min(...v), max: Math.max(...v)}; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = {};
+function refreshColors() { for (const k of ['ink', 'red', 'mute', 'grid', 'line', 'card', 'ok', 'amber']) COL[k] = css('--' + k); }
+const cc = c => c === 'ink' ? COL.ink : c === 'red' ? COL.red : c;
+const PAL = () => [COL.ink, COL.red, '#2b8ad1', COL.amber, COL.ok, '#8e5bd1', '#e07a2e', '#8a8a8a', '#14a3a3', '#c0467e', '#666'];
+
+function tw(id, val, dec = 0, suf = '') {
+ const e = $(id); if (!e || val == null || isNaN(val)) return;
+ const from = e._v ?? val; e._v = val; const t0 = performance.now();
+ cancelAnimationFrame(e._raf);
+ const step = t => { const p = Math.min(1, (t - t0) / 700), k = 1 - Math.pow(1 - p, 3), v = from + (val - from) * k;
+  e.innerHTML = v.toLocaleString('en-CA', {minimumFractionDigits: dec, maximumFractionDigits: dec}) + (suf ? `<small>${suf}</small>` : '');
+  if (p < 1) e._raf = requestAnimationFrame(step); };
+ e._raf = requestAnimationFrame(step);
+}
+
+const hx6 = c => /^#[0-9a-f]{3}$/i.test(c) ? '#' + c.slice(1).split('').map(x => x + x).join('') : c;
+function niceMax(m) { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))); for (const f of [1, 2, 2.5, 5, 10]) if (m <= f * p) return f * p; return 10 * p; }
+// canvas chart: live charts scroll smoothly between 1-second samples (o.live)
+function chart(cv, series, o = {}) {
+ if (!cv || !cv.offsetParent) return;
+ const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight;
+ if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+ const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+ const ax = o.axis !== false && Hh > 60, pl = ax ? 58 : 0, pb = ax && o.xl ? 16 : 0, pt = ax ? 8 : 2, pr = ax ? 8 : 1;
+ const len = Math.max(...series.map(s => s.data.length), 2);
+ const all = series.flatMap(s => s.data.filter(v => v != null));
+ const mn = o.min ?? 0, mx = o.max ?? niceMax(Math.max(...all, o.floor ?? 0.001) * 1.08);
+ const frac = o.live && D && D._recv ? Math.min(1, (performance.now() - D._recv) / 1000) : 0;
+ const X = i => pl + (W - pl - pr) * (len <= 1 ? 1 : (i - frac) / (len - 1)), Y = v => pt + (Hh - pt - pb) * (1 - (Math.max(mn, Math.min(v, mx)) - mn) / (mx - mn || 1));
+ g.font = '12px "JetBrains Mono", monospace'; g.lineWidth = 1;
+ if (ax) { for (let i = 0; i <= 4; i++) { const v = mn + (mx - mn) * i / 4, y = Y(v); g.strokeStyle = COL.grid; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.mute; g.textAlign = 'right'; g.fillText((o.fmt ? o.fmt(v) : +v.toFixed(v < 10 ? 1 : 0)), pl - 6, y + 3); }
+  if (o.xl) { g.textAlign = 'center'; for (let i = 0; i <= 4; i++) { const idx = Math.round((len - 1) * i / 4); g.fillText(o.xl(idx, len), Math.min(Math.max(pl + (W - pl - pr) * idx / (len - 1), pl + 22), W - 26), Hh - 3); } }
+  if (o.avg) { const s0 = stat(series[0].data); if (s0) { const y = Y(s0.avg); g.strokeStyle = hx6(COL.red) + '99'; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); g.setLineDash([]); g.fillStyle = COL.red; g.textAlign = 'left'; g.fillText('AVG ' + (o.fmt ? o.fmt(s0.avg) : s0.avg.toFixed(1)), pl + 4, y - 3); } } }
+ g.save(); g.beginPath(); g.rect(pl, 0, W - pl - pr, Hh); g.clip();
+ series.forEach((s, si) => {
+  const col = cc(s.color), off = len - s.data.length, pts = s.data.map((v, i) => v == null ? null : [X(i + off), Y(v)]);
+  g.strokeStyle = col; g.lineWidth = s.w || 1.6; g.beginPath(); let started = false;
+  pts.forEach(p => { if (!p) { started = false; return; } started ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); started = true; }); g.stroke();
+  if (s.fill) { const f = pts.filter(Boolean); if (f.length > 1) { const gr = g.createLinearGradient(0, pt, 0, Hh - pb); gr.addColorStop(0, hx6(col) + '44'); gr.addColorStop(1, hx6(col) + '05'); g.fillStyle = gr; g.beginPath(); g.moveTo(f[0][0], Hh - pb); f.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(f[f.length - 1][0], Hh - pb); g.closePath(); g.fill(); } }
+  const last = [...pts].reverse().find(Boolean);
+  if (last && o.dot !== false) { const pulse = 2.5 + 1.5 * Math.abs(Math.sin(performance.now() / 400 + si)); g.fillStyle = col; g.beginPath(); g.arc(last[0], last[1], pulse, 0, 7); g.fill(); g.globalAlpha = .18; g.beginPath(); g.arc(last[0], last[1], pulse * 2.6, 0, 7); g.fill(); g.globalAlpha = 1; }
+ });
+ g.restore();
+ if (cv._hx != null && ax) {
+  const i = Math.max(0, Math.min(len - 1, Math.round((cv._hx - pl) / ((W - pl - pr) / (len - 1)) + frac)));
+  const x = X(i); g.strokeStyle = COL.ink; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(x, pt); g.lineTo(x, Hh - pb); g.stroke(); g.setLineDash([]);
+  const lines = [o.xl ? o.xl(i, len) : ''].concat(series.map(s => { const v = s.data[i - (len - s.data.length)]; return `${s.label || ''} ${v == null ? '—' : (o.fmt ? o.fmt(v) : v)}`; })).filter(Boolean).slice(0, 12);
+  const bw = Math.max(...lines.map(l => g.measureText(l).width)) + 14, bh = lines.length * 15 + 8, bx = x + 8 + bw > W ? x - bw - 8 : x + 8;
+  g.fillStyle = 'rgba(10,10,10,.9)'; g.fillRect(bx, pt + 4, bw, bh); g.fillStyle = '#fff'; g.textAlign = 'left';
+  lines.forEach((l, j) => g.fillText(l, bx + 7, pt + 19 + j * 15));
+ }
+ if (!cv._hk) { cv._hk = 1; cv.addEventListener('mousemove', e => { cv._hx = e.offsetX; }); cv.addEventListener('mouseleave', () => { cv._hx = null; }); }
+}
+const mini = (id, data, color = 'ink') => chart($(id), [{data: data || [], color, fill: true, w: 1.3}], {axis: false, live: true});
+const svgSpark = (a, w = 120, h = 20, color = 'currentColor') => { if (!a || a.length < 2) return '<span class="k">…</span>'; const mx = Math.max(...a, 0.001); const pts = a.map((v, i) => `${(i * w / (a.length - 1)).toFixed(1)},${(h - 1 - v / mx * (h - 2)).toFixed(1)}`).join(' '); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.3"/></svg>`; };
+const secAgo = () => (i, L) => { const s = (L - 1 - i); return s === 0 ? 'now' : `-${s >= 60 ? (s / 60).toFixed(1) + 'm' : s + 's'}`; };
+
+// ---------- state ----------
+let D = null, HI = null, H30 = null, EX = null, TAB = 'overview', RANGE = '24h', THEME = 'auto', FILTER = 'ALL', MODE = 'poll';
+const Q = new URLSearchParams(location.search), KIOSK = Q.get('kiosk') === '1';
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+// history series for the selected range: 24 h = 1-min points, 7 d / 30 d = 15-min points
+function hser(k) {
+ if (RANGE === '24h') return {data: (HI && HI[k]) || [], t: (HI && HI.t) || []};
+ const n = RANGE === '7d' ? 672 : 2880, t = ((H30 && H30.t) || []).slice(-n);
+ return {data: ((H30 && H30[k]) || []).slice(-n), t};
+}
+const rl = () => ({'24h': '24 H · 1-MIN AVG', '7d': '7 D · 15-MIN AVG', '30d': '30 D · 15-MIN AVG'})[RANGE];
+const tAt = arr => i => { if (!arr || !arr[i]) return ''; const d = new Date(arr[i] * 1000); return RANGE === '24h' ? t2(d) : dshort(d) + ' ' + t2(d); };
+const a24 = (k, d = 1, u = '') => { const s = stat(hser(k).data); if (!s) return 'history building…'; const m = mm(k), lo = TH[k] && TH[k][2] < 0; return `${RANGE.toUpperCase()} AVG ${fx(s.avg, d)}${u} · ${lo ? 'MIN' : 'PEAK'} ${fx(lo ? m.min : m.max, d)}${u}`; };
+
+function setTab(t) {
+ TAB = ['overview', 'net', 'media', 'intel', 'pipeline', 'comms', 'convoy', 'units', 'medic', 'zerodark'].includes(t) ? t : 'overview';
+ document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === TAB));
+ document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + TAB));
+ if (D) render();
+}
+window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+function applyTheme() {
+ const hr = new Date().getHours(), night = THEME === 'night' || (THEME === 'auto' && (hr >= 19 || hr < 7));
+ document.documentElement.dataset.theme = night ? 'night' : 'day'; refreshColors();
+ document.querySelectorAll('#thm button').forEach(b => b.classList.toggle('on', b.dataset.m === THEME));
+ const tb = document.getElementById('themeBtn'); if (tb) tb.textContent = (night ? '☾ NIGHT' : '☀ DAY') + (THEME === 'auto' ? ' · AUTO' : '');
+}
+document.getElementById('themeBtn').onclick = () => { THEME = document.documentElement.dataset.theme === 'night' ? 'day' : 'night'; store.set('arcturus.theme', THEME); applyTheme(); if (D) render(); };
+document.querySelectorAll('#thm button').forEach(b => b.onclick = () => { THEME = b.dataset.m; store.set('arcturus.theme', THEME); applyTheme(); if (D) render(); });
+document.querySelectorAll('#rng button').forEach(b => b.onclick = () => { RANGE = b.dataset.r; store.set('arcturus.range', RANGE); document.querySelectorAll('#rng button').forEach(x => x.classList.toggle('on', x === b)); if (D) render(); });
+
+function frictionList(S, st, R, So, P, Z, failed, recent) {
+ const fr = [];
+ if (D.cpu_pct > 85) fr.push(['CPU busy ' + D.cpu_pct + '%', 'watch']);
+ if (D.load[0] > D.threads) fr.push(['Load ' + D.load[0] + ' > ' + D.threads + ' threads', 'watch']);
+ (D.containers || []).filter(c => parseFloat(c.cpu) > 80).forEach(c => fr.push([`${(CODES[c.name] || [c.name])[0]} using ${c.cpu} CPU`, 'watch']));
+ failed.forEach(c => fr.push([`${(CODES[c.name] || [c.name.toUpperCase()])[0]} (${c.name}) stopped: ${c.status}`, recent.includes(c) ? 'ACTION' : 'check']));
+ [['SIGINT', P], ['RECON-M', R], ['RECON-T', So]].forEach(([c, x]) => (x.health || []).forEach(h => fr.push([`${c}: ${h}`, 'warning'])));
+ if (st.missingFiles) fr.push([`${st.missingFiles} torrents missing files`, 'pre-existing']);
+ (D.pools || []).forEach(p => { if (parseInt(p.frag) > 50) fr.push([`${p.name} fragmentation ${p.frag}`, 'monitor']); if (p.health !== 'ONLINE') fr.push([`POOL ${p.name} ${p.health}`, 'ACTION']); });
+ Object.entries(D.temps || {}).forEach(([d, t]) => { if (t != null && d !== 'cpu' && t >= 45) fr.push([`${d} at ${t}°C`, 'ACTION']); });
+ if (Z && !Z.alive && Z.phase !== 'done') fr.push(['ZERODARK copy process not running', 'ACTION']);
+ if (D.sessions?.jf_key && !D.sessions?.jf_ok) fr.push(['Jellyfin sessions unreachable', 'check']);
+ if (EX) {
+  Object.values(EX.medic?.drives || {}).forEach(r => { if (r.verdict !== 'OK') fr.push([`MEDIC: ${r.dev} ${r.verdict}`, r.verdict === 'FAIL' ? 'ACTION' : 'warning']); });
+  const blk = (EX.pipeline?.queue || []).filter(q => q.state === 'importBlocked').length; if (blk) fr.push([`${blk} downloads blocked from importing (PIPELINE)`, 'warning']);
+  const N = EX.network || {}; if (N.vpn && N.vpn.ip && !N.leak_ok) fr.push(['VPN exit IP equals home IP: possible leak', 'ACTION']);
+  (N.tunnels || []).forEach(t => { if (t.status !== 'running') fr.push([`${t.name} tunnel ${t.status}`, 'ACTION']); else if (t.err_1h > 5) fr.push([`${t.name}: ${t.err_1h} errors in last hour`, 'warning']); });
+ }
+ const fc = H30 && H30.forecast; if (fc && fc.full90_ts && fc.span_days >= 1 && (fc.full90_ts - Date.now() / 1000) < 90 * 86400) fr.push([`tank reaches 90% around ${dshort(new Date(fc.full90_ts * 1000))}`, 'warning']);
+ NOTES.forEach(x => fr.push(x));
+ return fr;
+}
+
+function render() {
+ const S = D.slow || {}, q = D.qbit || {}, Qs = S.qbs || {}, T = S.torrents || {}, st = T.states || {}, Hs = D.hist || {}, SE = D.sessions || {}, ses = SE.list || [];
+ const age = Date.now() / 1000 - D.ts, stale = age > 10;
+ $('stale').style.display = stale ? 'block' : 'none'; $('staleAge').textContent = dur(age); $('link').textContent = stale ? '○ LOST' : `● LIVE · ${MODE === 'push' ? 'PUSH' : 'POLL'}`;
+ const now = new Date(D.ts * 1000), mon = now.toLocaleString('en-CA', {month: 'short'}).toUpperCase();
+ $('dtg').textContent = `SITREP · DTG ${String(now.getDate()).padStart(2, '0')}${t2(now).replace(':', '')}S ${mon} ${String(now.getFullYear()).slice(2)} · ORIGIN TRUENAS / ${location.hostname}`;
+ const ONESHOT = /-(permissions|init)-\d+$|_upgrade-\d+$/;
+ const stopped = (D.stopped || []).filter(c => !ONESHOT.test(c.name) && c.name !== 'watchtower');
+ const failed = stopped.filter(c => !/Exited \(0\)/.test(c.status)), recent = failed.filter(c => /second|minute|hour/.test(c.status));
+ const R = S.radarr || {}, So = S.sonarr || {}, P = S.prowlarr || {}, Z = D.zerodark;
+ const fr = frictionList(S, st, R, So, P, Z, failed, recent);
+ const act = fr.filter(x => x[1] === 'ACTION').length, warn = fr.filter(x => x[1] === 'warning' || x[1] === 'watch').length;
+ $('defcon').textContent = 'DEFCON ' + (act ? 2 : warn ? 4 : 5);
+ $('unitsUp').textContent = `${(D.containers || []).length}/${(D.containers || []).length + recent.length}`;
+ $('uptime').textContent = dur(D.uptime_s); $('hWatch').textContent = ses.length;
+ const drives = Object.values((EX && EX.medic && EX.medic.drives) || {}), dok = drives.filter(r => r.verdict === 'OK').length;
+ $('hDrives').innerHTML = drives.length ? `<span class="${dok === drives.length ? '' : 'r'}">${dok}/${drives.length}</span>` : '—';
+ const bm = $('bMedia'); bm.hidden = !ses.length; bm.textContent = ses.length;
+ const blk = ((EX && EX.pipeline && EX.pipeline.queue) || []).filter(x => x.state === 'importBlocked').length; const bp = $('bPipe'); bp.hidden = !blk; bp.textContent = blk;
+ const bmd = $('bMedic'); bmd.hidden = !drives.length || dok === drives.length; bmd.textContent = drives.length - dok;
+ const seeding = (st.stalledUP || 0) + (st.uploading || 0);
+ document.querySelectorAll('[id^="l"][id$="24"], #lStreams').forEach(e => e.textContent = rl());
+
+ if (TAB === 'overview') {
+  tw('kCpu', D.cpu_pct, 1, '%'); paint('kCpu', 'cpu', D.cpu_pct); $('aCpu').textContent = a24('cpu', 1, '%');
+  tw('kLoad', D.load[0], 2); paint('kLoad', 'load', D.load[0]); $('aLoad').textContent = a24('load', 2); $('kLoad2').textContent = `5m ${D.load[1]} · 15m ${D.load[2]} · ${D.threads}T`;
+  tw('kRam', D.mem.avail_gib, 1, 'GiB'); paint('kRam', 'mem_avail', D.mem.avail_gib); $('aRam').textContent = a24('mem_avail', 1, ' GiB'); $('kArc').textContent = `ARC ${D.arc.size_gib}/${D.arc.max_gib} GiB · hit ${D.arc.hit_pct}%`;
+  tw('kNet', D.net.tx_MBps, 2, `↓${D.net.rx_MBps} MB/s`); $('aNet').textContent = a24('net_tx', 2, '');
+  tw('kTank', D.tank_io.w, 0, 'MB/s'); $('aTank').textContent = a24('tank_w', 0, '');
+  tw('kQb', (q.up_info_speed || 0) / 1e6, 2, 'MB/s'); $('aQb').textContent = a24('qb_up', 2, '');
+  tw('kStreams', ses.length, 0); $('aStreams').textContent = a24('streams', 1, ''); $('kStreams2').textContent = `${ses.filter(x => x.method === 'TRANSCODE').length} transcoding`;
+  if (Z) { const zs = zdStages(); tw('kZd', zs.cur ? zs.cur.pct : 100, 1, '%'); paint('kZd', 'errors', Z.errors); $('aZd').textContent = zs.cur ? `TASK ${zs.ai + 1}/${zs.st.length} · ${zs.cur.short || zs.cur.name} · ${Z.live_MBps} MB/s` : `ALL ${zs.st.length} TASKS DONE`; }
+  const fc = H30 && H30.forecast;
+  if (fc && fc.span_days >= 1) { $('kFull').innerHTML = fc.full90_ts ? esc(dshort(new Date(fc.full90_ts * 1000)) + ' ' + new Date(fc.full90_ts * 1000).getFullYear()) : 'NOT GROWING'; $('aFull').textContent = `growth ${by(Math.max(0, fc.bytes_per_day))}/day over ${fc.span_days} d${Z && Z.phase !== 'done' ? ' · inflated by ZERODARK copy' : ''}`; }
+  else { $('kFull').textContent = '—'; $('aFull').textContent = 'needs 1 day of history'; }
+  $('kMedic').innerHTML = drives.length ? `<span class="${dok === drives.length ? 'ok' : 'r'}">${dok}/${drives.length}</span><small>OK</small>` : '—';
+  $('aMedic').textContent = drives.length ? (dok === drives.length ? 'all drives healthy' : drives.filter(r => r.verdict !== 'OK').map(r => r.dev + ' ' + r.verdict).join(' · ')) : 'first scan pending';
+  html('host', row('PLATFORM', 'TrueNAS ' + esc(D.version)) + row('KERNEL', esc(D.kernel)) +
+   row('CPU', `${esc((D.cpu_model || '').replace(/Intel\(R\) Core\(TM\) | CPU @.*/g, ''))} · ${D.threads}T · <span class="${sev('cputemp', D.cpu_temp)}">${D.cpu_temp ?? '—'}°C</span>`) +
+   row('RAM', `${D.mem.total_gib} GiB · ${D.mem.avail_gib} avail`, sev('mem_avail', D.mem.avail_gib)) +
+   row('ZFS ARC', `${D.arc.size_gib} / ${D.arc.max_gib} GiB · <span class="${sev('arc_hit', D.arc.hit_pct)}">hit ${D.arc.hit_pct}%</span>`) +
+   row('NET enp3s0', `↓ ${D.net.rx_MBps} · ↑ ${D.net.tx_MBps} MB/s`) + row('TANK I/O', `R ${D.tank_io.r} · W ${D.tank_io.w} MB/s`) +
+   row('VPN EXIT', EX && EX.network && EX.network.vpn ? `${esc(EX.network.vpn.city)}, ${esc(EX.network.vpn.country)} ${EX.network.leak_ok ? '<span class="ok">✓</span>' : '<span class="r">!</span>'}` : '—') +
+   row('SLOWEST COMMIT', `${D.txg_max_s ?? '—'} s`, sev('txg', D.txg_max_s)) + row('UPTIME', dur(D.uptime_s)));
+  let ph = '';
+  for (const p of D.pools || []) { const cap = parseInt(p.cap); ph += `<div class="row"><span class="b">${esc(p.name)}</span><span>${esc(p.alloc)} / ${esc(p.size)} · <span class="${sev('cap', cap)}">${esc(p.cap)}</span> · <span class="${sev('frag', parseInt(p.frag))}">frag ${esc(p.frag)}</span> · <span class="${p.health === 'ONLINE' ? 'ok' : 'r'}">${esc(p.health)}</span></span></div><div class="bar"><div style="width:${cap}%;${sb('cap', cap) ? 'background:' + sb('cap', cap) : ''}"></div></div>`; }
+  html('pools', ph + row('LAST SCRUB', (m => m ? `${m[4]} ${m[3].toUpperCase()} · ${m[2]} errors · ${m[1]}` : esc(S.scrub))((S.scrub || '').match(/in (.+?) with (\d+) errors on \w+ (\w+) (\d+)/))) + row('SNAPSHOTS', n(S.snapshots)));
+  $('npCount').textContent = ses.length ? ses.length + ' ACTIVE' : '';
+  html('npMini', ses.length ? ses.map(x => `<div class="row"><span><span class="dot live"></span><b>${esc(x.user)}</b> <span class="k">${esc(x.srv)}</span><br><span style="padding-left:13px">${esc(x.title)}</span></span><span>${Math.round(x.pct)}%<br><span class="${x.method === 'TRANSCODE' ? 'r' : 'k'}">${esc(x.method)}</span></span></div>`).join('') : `<div class="empty">NO ACTIVE STREAMS${SE.jf_key ? '' : ' · JELLYFIN KEY MISSING'}</div>`);
+  html('commsMini', evRows(((EX && EX.events) || []).slice(-5).reverse(), true) || '<div class="empty">NO EVENTS YET</div>');
+  $('scoreLbl').textContent = RANGE.toUpperCase() + ' · NOW · AVG · MIN · PEAK';
+  const SC = [['CPU %', D.cpu_pct, 'cpu', 1], ['LOAD 1M', D.load[0], 'load', 2], ['RAM AVAIL GiB', D.mem.avail_gib, 'mem_avail', 1], ['NET ↑ MB/s', D.net.tx_MBps, 'net_tx', 2], ['NET ↓ MB/s', D.net.rx_MBps, 'net_rx', 2],
+   ['TANK READ MB/s', D.tank_io.r, 'tank_r', 0], ['TANK WRITE MB/s', D.tank_io.w, 'tank_w', 0], ['CONVOY ↑ MB/s', (q.up_info_speed || 0) / 1e6, 'qb_up', 2], ['CONVOY ↓ MB/s', (q.dl_info_speed || 0) / 1e6, 'qb_dl', 2],
+   ['STREAMS', ses.length, 'streams', 1], ['ZERODARK MB/s', Z ? Z.live_MBps : null, 'zd', 0]];
+  html('score', SC.map(([l, v, k, d]) => { const hs = hser(k), s = stat(hs.data) || {}, m = mm(k); const vmax = m.max != null && v != null ? Math.max(m.max, v) : m.max, vmin = m.min != null && v != null ? Math.min(m.min, v) : m.min; return `<tr><td class="k">${l}</td><td class="n b ${sev(k, v)}">${fx(v, d)}</td><td class="n ${sev(k, s.avg)}">${fx(s.avg, d)}</td><td class="n ${sev(k, vmin)}">${fx(vmin, d)}</td><td class="n ${sev(k, vmax)}">${fx(vmax, d)}</td><td>${svgSpark(hs.data.filter(x => x != null).slice(-240), 110, 18)}</td></tr>`; }).join(''));
+  const up = (x, s) => x.up ? s : '<span class="r">NO CONTACT</span>', hw = x => (x.health || []).length ? ` · <span class="r">${x.health.length} warn</span>` : '';
+  html('recon', `<div class="row"><span>RECON-M <span class="k">Radarr</span></span><span>${up(R, `${n(R.on_disk)} / ${n(R.total)} · ${R.size_tb ?? '—'} TB · queue ${n(R.queue)}${hw(R)}`)}</span></div>` +
+   `<div class="row"><span>RECON-T <span class="k">Sonarr</span></span><span>${up(So, `${n(So.series)} series · ${n(So.episodes)} eps · ${So.size_tb ?? '—'} TB · queue ${n(So.queue)}${hw(So)}`)}</span></div>` +
+   `<div class="row"><span>SIGINT <span class="k">Prowlarr</span></span><span>${up(P, `${n(P.indexers)} indexers${hw(P)}`)}</span></div>` +
+   `<div class="row"><span>CONVOY <span class="k">qBittorrent</span></span><span>${n(seeding)} / ${n(T.total)} seeding · ↑ ${sp(q.up_info_speed)}</span></div>` +
+   `<div class="row"><span>MIRROR <span class="k">cross-seed</span></span><span>${n((T.cats || {})['cross-seed'])} injected</span></div>`);
+  html('friction', fr.map(([a, bb]) => `<div class="row"><span>${esc(a)}</span><span class="${bb === 'ACTION' ? 'r b' : 'k'}">${esc(bb)}</span></div>`).join(''));
+ }
+
+ if (TAB === 'net') {
+  $('netNow').textContent = `NOW ↑ ${D.net.tx_MBps} · ↓ ${D.net.rx_MBps} MB/s`; $('tankNow').textContent = `NOW W ${D.tank_io.w} · R ${D.tank_io.r} MB/s`;
+  $('net24s').textContent = a24('net_tx', 2, ' MB/s ↑');
+  html('cores', (D.cores || []).map((c, i) => `<div class="core"><div class="t"><div style="height:${Math.min(100, c)}%;${sb('core', c) ? 'background:' + sb('core', c) : ''}"></div></div><span class="${sev('core', c)}">C${i} ${Math.round(c)}%</span></div>`).join(''));
+  const ds = Object.keys(D.disk_io || {}).sort();
+  if ($('disks').dataset.k !== ds.join()) { $('disks').dataset.k = ds.join(); $('disks').innerHTML = ds.map(d => `<div class="disk"><div class="row" style="border:0;padding:0"><b>${esc(d)}</b><span id="dt-${d}">—</span></div><span class="k" id="dm-${d}"></span><canvas id="dc-${d}"></canvas><span id="dv-${d}" class="k"></span></div>`).join(''); }
+  ds.forEach(d => { const io = D.disk_io[d], t = (D.temps || {})[d], md = (EX && EX.medic && EX.medic.drives || {})[d];
+   $('dt-' + d).innerHTML = `${md ? `<span class="pill ${md.verdict === 'OK' ? 'ok' : md.verdict === 'FAIL' ? 'r' : 'am'}">${md.verdict}</span>` : ''}<span class="${sev('temp', t)}">${t ?? '—'}°C</span>`; $('dm-' + d).textContent = `${((S.models || {})[d] || '').replace(/^WDC /, '').slice(0, 22)} · ${(S.sizes || {})[d] || ''}`;
+   const sr = stat(io.hr), sw = stat(io.hw);
+   $('dv-' + d).innerHTML = `<b style="color:var(--ink)">W ${io.w_MBps}</b> · <b style="color:var(--red)">R ${io.r_MBps}</b> MB/s · 60s avg ${fx(sw && sw.avg, 0)}/${fx(sr && sr.avg, 0)}`; });
+  const ts = (HI && HI.temps) || {}, keys = Object.keys(ts).sort((a, b) => a === 'cpu' ? 1 : b === 'cpu' ? -1 : a.localeCompare(b));
+  html('tempT', keys.map(k => { const s = stat(ts[k]) || {}, now_ = (D.temps || {})[k]; return `<tr><td>${k === 'cpu' ? 'CPU package' : esc(k)}</td><td class="n b ${sev(k === 'cpu' ? 'cputemp' : 'temp', now_)}">${now_ ?? '—'}°</td><td class="n ${sev(k === 'cpu' ? 'cputemp' : 'temp', s.avg)}">${fx(s.avg, 1)}°</td><td class="n">${fx(s.min, 0)}°</td><td class="n ${sev(k === 'cpu' ? 'cputemp' : 'temp', s.max)}">${fx(s.max, 0)}°</td></tr>`; }).join('') || '<tr><td colspan="5" class="k">history building…</td></tr>');
+  const N = (EX && EX.network) || {}, V = N.vpn || {}, Wn = N.wan || {}, TS = N.tailscale || {};
+  html('perim', `<div>${row('VPN EXIT', V.ip ? `${esc(V.city)}, ${esc(V.country)}` : '—', 'b')}${row('VPN IP', esc(V.ip))}${row('PROVIDER', esc(V.org))}${row('HOME WAN', Wn.ip ? `${esc(Wn.ip)} · ${esc(Wn.city)}` : '—')}${row('LEAK CHECK', V.ip ? (N.leak_ok ? '<span class="ok">VPN IP ≠ HOME IP ✓</span>' : '<span class="r">SAME IP: LEAK</span>') : '—')}${row('CHECKED', N.ts ? ago(N.ts) : '—')}</div>` +
+   `<div>${row('TAILSCALE', `${esc(TS.self)} · ${esc(TS.state)}`, 'b')}${(TS.peers || []).map(p => `<div class="row"><span><span class="dot ${p.online ? 'ok' : 'off'}"></span>${esc(p.name)} <span class="k">${esc(p.os)}</span>${p.exit ? ' <span class="pill am">EXIT</span>' : ''}</span><span class="k">${p.online ? 'online' : (p.last && !p.last.startsWith('0001') ? ago(Date.parse(p.last) / 1000) : 'offline')}</span></div>`).join('')}</div>` +
+   `<div>${(N.tunnels || []).map(t => `${row(t.name.toUpperCase(), t.status === 'running' ? '<span class="ok">● RUNNING</span>' : `<span class="r">${esc(t.status)}</span>`, 'b')}${row('UP SINCE', t.since ? ago(Date.parse(t.since) / 1000) : '—')}${row('CONNECTIONS REGISTERED', n(t.registered))}${row('ERRORS · 1 H', n(t.err_1h), t.err_1h ? 'r' : '')}${row('RESTARTS', n(t.restarts))}`).join('<div style="height:10px"></div>') || '<div class="empty">NO TUNNEL DATA YET</div>'}</div>`);
+  const fc = H30 && H30.forecast;
+  html('poolLeg', `<span><i style="background:var(--ink)"></i>ALLOCATED</span>${H30 && H30.pool_size ? `<span>SIZE ${by(H30.pool_size)} · 90% LINE = ${by(H30.pool_size * .9)}</span>` : ''}${fc && fc.span_days >= 1 ? `<span>GROWTH ${by(Math.max(0, fc.bytes_per_day))}/DAY</span>` : '<span>FORECAST AFTER 1 DAY OF DATA</span>'}`);
+ }
+
+ if (TAB === 'media') {
+  const tc = ses.filter(x => x.method === 'TRANSCODE').length, bw = ses.reduce((a, x) => a + (x.kbps || 0), 0);
+  tw('mStreams', ses.length); $('mStreamsA').textContent = a24('streams', 1); tw('mTc', tc); tw('mBw', bw / 1000, 1, 'Mbps'); tw('mRemote', ses.filter(x => x.location === 'wan').length);
+  tw('mMovies', R.on_disk); $('mMovies2').textContent = `${R.size_tb ?? '—'} TB · ${n(R.total)} tracked`; tw('mEps', So.episodes); $('mEps2').textContent = `${n(So.series)} series · ${So.size_tb ?? '—'} TB`;
+  $('mSrc').textContent = `PLEX ${SE.plex_ok ? 'LINKED' : 'NO LINK'} · JELLYFIN ${SE.jf_ok ? 'LINKED' : SE.jf_key ? 'NO LINK' : 'NO KEY'} · 5 s`;
+  html('streams', ses.length ? ses.map(x => `<div class="stream ${x.method === 'TRANSCODE' ? 'tc' : ''}">
+   <div class="row" style="border:0;padding:0"><span><span class="pill">${esc(x.srv)}</span><span class="pill ${x.method === 'TRANSCODE' ? 'r' : ''}">${esc(x.method || '—')}</span>${x.location === 'wan' ? '<span class="pill">REMOTE</span>' : ''}</span><span class="${x.state === 'paused' ? 'k' : 'r'}">${x.state === 'paused' ? '❚❚ PAUSED' : '▶ PLAYING'}</span></div>
+   <div class="tt">${esc(x.title)}${x.year ? ` <span class="k">(${esc(x.year)})</span>` : ''}</div>
+   <div class="k">${esc(x.user)} · ${esc(x.player)}${x.quality ? ' · ' + esc(x.quality) : ''}${x.kbps ? ' · ' + (x.kbps / 1000).toFixed(1) + ' Mbps' : ''}</div>
+   <div class="bar ${x.state === 'paused' ? '' : 'shimmer'}"><div style="width:${x.pct}%;${x.method === 'TRANSCODE' ? 'background:var(--red)' : ''}"></div></div><div class="k" style="text-align:right">${(+x.pct).toFixed(1)}%</div></div>`).join('')
+   : `<div class="empty">NO ACTIVE STREAMS — ALL QUIET</div>`);
+  const rec = (S.recent || []).map(x => `<div class="row"><span><b>${esc(x.user)}</b> <span class="k">PLEX</span><br>${esc(x.title)}</span><span class="k">${x.when ? t2(new Date(x.when * 1000)) + ' ' + day(new Date(x.when * 1000)) : ''}<br>${esc(x.method)} · ${esc(x.pct)}%</span></div>`).join('')
+   + (S.jf_activity || []).map(x => `<div class="row"><span>${esc(x.text)} <span class="k">JELLYFIN</span></span><span class="k">${x.when ? t2(new Date(x.when)) + ' ' + day(new Date(x.when)) : ''}</span></div>`).join('');
+  html('recent', rec || '<div class="empty">NO RECENT PLAYS YET</div>');
+ }
+
+ if (TAB === 'intel' && EX && EX.intel) {
+  const I = EX.intel, rk = RANGE === '30d' ? '30' : '7', px = (I.plex || {})[rk] || {}, jx = (I.jf || {})[rk] || {};
+  const plexS = (px.users || []).reduce((a, u) => a + (u.secs || 0), 0), jfS = (jx.users || []).reduce((a, u) => a + (u.secs || 0), 0);
+  tw('iPlexH', plexS / 3600, 1, 'h'); $('iRng1').textContent = `last ${rk} days`; tw('iJfH', jfS / 3600, 1, 'h'); $('iJfSince').textContent = `tracked ${(I.jf || {}).days || 0} day(s) so far`;
+  const stt = (I.plex || {}).stream_type || {}, dpS = (stt['Direct Play'] || 0) + (stt['Direct Stream'] || 0) + ((((I.jf || {})['30'] || {}).dp) || 0), tcS = (stt['Transcode'] || 0) + ((((I.jf || {})['30'] || {}).tc) || 0), totS = dpS + tcS || 1;
+  tw('iDp', 100 * dpS / totS, 0, '%'); tw('iTc', 100 * tcS / totS, 0, '%');
+  const hours = Array.from({length: 24}, (_, i) => ((I.plex || {}).hours || [])[i] + 0 || 0).map((v, i) => v + (((I.jf || {}).hours || [])[i] || 0)), hm = Math.max(...hours, 1), pk = hours.indexOf(Math.max(...hours));
+  $('iPeak').textContent = hm > 1 ? `${String(pk).padStart(2, '0')}:00` : '—';
+  const conc = ((I.plex || {})['30'] || {}).concurrent || []; $('iConc').textContent = conc.length ? Math.max(...conc.map(c => c.count || 0)) : '—';
+  html('heat', hours.map((v, i) => `<div title="${String(i).padStart(2, '0')}:00 · ${(v / 3600).toFixed(1)} h" style="opacity:${(0.06 + 0.94 * v / hm).toFixed(2)}"></div>`).join(''));
+  html('heatl', hours.map((_, i) => `<span>${i % 3 === 0 ? String(i).padStart(2, '0') : ''}</span>`).join(''));
+  $('iRngU').textContent = `LAST ${rk} D · HOURS`;
+  const users = {}; (px.users || []).forEach(u => { users[u.name] = (users[u.name] || 0) + (u.secs || 0); }); (jx.users || []).forEach(u => { users[u.name] = (users[u.name] || 0) + (u.secs || 0); });
+  const ul = Object.entries(users).sort((a, b) => b[1] - a[1]).slice(0, 8), umx = ul.length ? ul[0][1] : 1;
+  html('iUsers', ul.length ? ul.map(([u, s]) => `<div class="row"><span style="width:34%">${esc(u)}</span><span class="hbar" style="flex:1"><span class="t"><div style="width:${100 * s / umx}%"></div></span><span style="width:60px;text-align:right">${(s / 3600).toFixed(1)} h</span></span></div>`).join('') : '<div class="empty">NO VIEWING DATA YET</div>');
+  const lst = (arr, f) => (arr || []).length ? arr.map((x, i) => `<div class="row"><span><b>${i + 1}</b> ${esc(x.name)}</span><span class="k">${f(x)}</span></div>`).join('') : '<div class="empty">—</div>';
+  html('iTv', lst(px.tv, x => `${n(x.plays)} plays · ${((x.secs || 0) / 3600).toFixed(1)} h`) + ((jx.titles || []).length ? '<div class="k" style="margin-top:8px">JELLYFIN</div>' + lst(jx.titles, x => `${((x.secs || 0) / 3600).toFixed(1)} h`) : ''));
+  html('iMov', lst(px.movies, x => `${n(x.plays)} plays`));
+  html('iPlat', lst(px.platforms, x => `${n(x.plays)} plays`));
+ }
+
+ if (TAB === 'pipeline' && EX && EX.pipeline) {
+  const Pp = EX.pipeline, qq = Pp.queue || [], c = Pp.counts || {};
+  tw('pQ', (c.sonarr || 0) + (c.radarr || 0)); $('pQ2').textContent = `sonarr ${c.sonarr || 0} · radarr ${c.radarr || 0}`;
+  tw('pBlk', qq.filter(x => x.state === 'importBlocked').length);
+  tw('pDl', (Pp.downloading || []).length); $('pDl2').textContent = (Pp.downloading || []).length ? sp((Pp.downloading || []).reduce((a, x) => a + x.dl, 0)) + ' total' : 'idle';
+  const rp = c.req_PLEX || {}, rj = c.req_JELLYFIN || {}; tw('pReq', (rp.pending || 0) + (rj.pending || 0)); $('pReq2').textContent = `processing ${(rp.processing || 0) + (rj.processing || 0)} · total ${(rp.total || 0) + (rj.total || 0)}`;
+  const cal = Pp.calendar || []; tw('pCal', cal.length); $('pCal2').textContent = `${cal.filter(x => x.app === 'TV').length} episodes · ${cal.filter(x => x.app === 'MOVIE').length} movies · ${cal.filter(x => x.has).length} already here`;
+  html('calT', cal.length ? cal.map(x => { const d = new Date(x.when); return `<tr><td class="k">${day(d)} ${x.app === 'TV' ? t2(d) : ''}</td><td><span class="pill ${x.app === 'TV' ? '' : 'am'}">${x.app}</span></td><td><b>${esc(x.name)}</b> <span class="k">${esc(x.ep)} · ${esc(x.title)}</span></td><td>${x.has ? '<span class="ok">✓ ON DISK</span>' : ''}</td></tr>`; }).join('') : '<tr><td colspan="4" class="k">nothing scheduled</td></tr>');
+  html('dlT', (Pp.downloading || []).length ? Pp.downloading.map(x => `<tr><td>${esc(x.name)} <span class="k">${esc(x.cat)}</span></td><td><div class="bar shimmer"><div style="width:${x.pct}%"></div></div><span class="k">${x.pct}% of ${by(x.size)}</span></td><td class="n">${sp(x.dl)}</td><td class="n">${x.eta != null ? dur(x.eta) : '∞'}</td></tr>`).join('') : '<tr><td colspan="4" class="k">nothing downloading</td></tr>');
+  const ord = {downloading: 0, importPending: 1, importBlocked: 2, failedPending: 3};
+  html('queueT', qq.length ? [...qq].sort((a, b) => (ord[a.state] ?? 9) - (ord[b.state] ?? 9)).map(x => `<tr><td class="k">${x.app.toUpperCase()}</td><td><b>${esc(x.name)}</b> <span class="k">${esc(x.ep)}</span></td><td><span class="pill ${x.state === 'importBlocked' || x.status === 'error' ? 'r' : x.state === 'downloading' ? 'ok' : 'am'}">${esc(x.state)}</span></td><td class="n">${x.left ? by(x.left) : '—'}</td><td class="n">${x.eta != null ? dur(x.eta) : '—'}</td><td class="k" title="${esc(x.release)}">${esc(x.msg) || ''}</td></tr>`).join('') : '<tr><td colspan="6" class="k">queue empty</td></tr>');
+  $('qLbl').textContent = `SONARR + RADARR · ${qq.length} ITEMS · UPDATED ${Pp.ts ? ago(Pp.ts) : '—'}`;
+  html('reqT', (Pp.requests || []).length ? Pp.requests.slice(0, 20).map(x => `<tr><td class="k">${x.when ? dshort(new Date(x.when)) : ''}</td><td class="k">${esc(x.srv)}</td><td>${esc(x.who)}</td><td><b>${esc(x.title)}</b> <span class="k">${esc(x.type)}</span></td><td><span class="pill ${x.status === 'PENDING' ? 'am' : x.status === 'DECLINED' || x.status === 'FAILED' ? 'r' : 'k'}">${esc(x.status)}</span></td><td><span class="pill ${x.media === 'available' ? 'ok' : 'k'}">${esc(x.media)}</span></td></tr>`).join('') : '<tr><td colspan="6" class="k">no requests</td></tr>');
+ }
+
+ if (TAB === 'comms') {
+  const ev = ((EX && EX.events) || []).slice().reverse(), day0 = Date.now() / 1000 - 86400, c24 = {};
+  ev.filter(e => e.ts > day0).forEach(e => c24[e.kind] = (c24[e.kind] || 0) + 1);
+  html('commsK', ['PLAY', 'IMPORT', 'GRAB', 'COMPLETE', 'REQUEST', 'ALERT'].map(k => `<div class="kpi"><span class="l">${k} · 24 H</span><span class="v ${KIND[k] || ''}">${c24[k] || 0}</span></div>`).join(''));
+  const kinds = ['ALL', ...Object.keys(KIND).filter(k => ev.some(e => e.kind === k))];
+  html('chips', kinds.map(k => `<button data-f="${k}" class="${FILTER === k ? 'on' : ''}">${k}</button>`).join(''));
+  document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { FILTER = b.dataset.f; render(); });
+  html('feed', evRows(ev.filter(e => FILTER === 'ALL' || e.kind === FILTER).slice(0, 200)) || '<div class="empty">NO EVENTS YET: THEY APPEAR AS THINGS HAPPEN</div>');
+ }
+
+ if (TAB === 'convoy') {
+  tw('qTot', T.total); tw('qSeed', seeding); tw('qUp', (q.up_info_speed || 0) / 1e6, 2, 'MB/s'); $('qUpA').textContent = a24('qb_up', 2); tw('qDl', (q.dl_info_speed || 0) / 1e6, 2, 'MB/s');
+  tw('qAll', (Qs.alltime_ul || 0) / 1e12, 1, 'TB'); $('qRatio').textContent = Qs.global_ratio ?? '—'; $('qb24s').textContent = a24('qb_up', 2, ' MB/s');
+  const cats = Object.entries(T.cats || {}).sort((a, bb) => bb[1] - a[1]), pal = PAL();
+  html('catBar', cats.map(([c, v], i) => `<div title="${esc(c)}" style="flex:${v};background:${pal[i % pal.length]}"></div>`).join(''));
+  html('cats', cats.map(([c, v], i) => `<div class="row"><span><i style="display:inline-block;width:10px;height:10px;background:${pal[i % pal.length]};margin-right:8px"></i>${c === 'cross-seed' ? 'MIRROR (cross-seed)' : esc(c)}</span><span>${n(v)} · ${(100 * v / (T.total || 1)).toFixed(1)}%</span></div>`).join(''));
+  html('qinfo', row('STATES', Object.entries(st).sort((a, bb) => bb[1] - a[1]).map(([k, v]) => `${n(v)} ${esc(k)}`).join(' · ')) + row('PAYLOAD', `${T.size_tb ?? '—'} TB`) +
+   row('SESSION', `↓ ${by(q.dl_info_data)} · ↑ ${by(q.up_info_data)}`) + row('ALL-TIME', `↓ ${by(Qs.alltime_dl)} · ↑ ${by(Qs.alltime_ul)}`) + row('PEERS · DHT', `${n(Qs.total_peer_connections)} · ${n(q.dht_nodes)}`) +
+   row('TUNNEL', `PIA WireGuard · ${esc(q.connection_status)}${EX && EX.network && EX.network.vpn && EX.network.vpn.city ? ' · ' + esc(EX.network.vpn.city) : ''}`, q.connection_status === 'connected' ? '' : 'r'));
+  html('topT', (D.top || []).length ? D.top.map(t => `<tr><td>${esc(t.name)}</td><td class="k">${t.cat === 'cross-seed' ? 'MIRROR' : esc(t.cat)}</td><td class="n b">${sp(t.up)}</td><td class="n">${n(t.peers)}</td><td class="n">${t.ratio}</td></tr>`).join('') : '<tr><td colspan="5" class="k">no active transfers</td></tr>');
+ }
+
+ if (TAB === 'units') {
+  const cs = (D.containers || []).map(c => ({...c, code: (CODES[c.name] || [c.name.toUpperCase()])[0], link: (CODES[c.name] || [])[1]})).sort((a, bb) => a.code.localeCompare(bb.code));
+  $('uTitle').firstChild.textContent = `ORDER OF BATTLE — ${cs.length} UNITS `;
+  html('unitT', cs.map(c => { const href = c.link ? (c.link.startsWith(':') ? H + c.link : c.link) : null, s = stat(c.hc);
+   const nm = href ? `<a href="${esc(href)}" target="_blank" rel="noopener"><span class="dot"></span><b>${esc(c.code)}</b></a>` : `<span class="dot"></span><b>${esc(c.code)}</b>`;
+   return `<tr><td>${nm}</td><td class="k">${esc(c.name.replace(/^ix-|-1$/g, ''))}</td><td style="color:var(--red)">${svgSpark(c.hc, 120, 20)}</td><td class="n ${sev('ccpu', parseFloat(c.cpu))}">${esc(c.cpu)}</td><td class="n k">${s ? s.avg.toFixed(2) + '%' : '—'}</td><td>${svgSpark(c.hm, 120, 20)}</td><td class="n">${esc(c.mem)}</td></tr>`; }).join(''));
+  html('stoppedL', stopped.length ? stopped.map(c => row(`${(CODES[c.name] || [c.name.toUpperCase()])[0]} · ${c.name}`, esc(c.status), failed.includes(c) ? 'r' : '')).join('') : '<div class="empty">NONE</div>');
+  html('datasets', (S.datasets || []).map(s => row(s.name.replace(/^tank\//, ''), esc(s.used))).join(''));
+ }
+
+ if (TAB === 'medic') {
+  const M = (EX && EX.medic) || {}, dv = Object.values(M.drives || {}).sort((a, b) => a.dev.localeCompare(b.dev));
+  if (dv.length) {
+   tw('dOk', dok); $('dOk2').textContent = `of ${dv.length} drives`;
+   tw('dBad', dv.reduce((a, r) => a + (r.realloc || 0) + (r.pending || 0) + (r.uncorr || 0) + (r.media_err || 0), 0));
+   tw('dCrc', dv.reduce((a, r) => a + (r.crc_new || 0), 0)); $('dCrc2').textContent = `lifetime ${dv.reduce((a, r) => a + (r.crc || 0), 0)} (baseline)`;
+   const old = dv.reduce((a, r) => (r.poh || 0) > (a.poh || 0) ? r : a, dv[0]); $('dOld').innerHTML = `${((old.poh || 0) / 8766).toFixed(1)}<small>yrs</small>`; $('dOld2').textContent = `${old.dev} · ${n(old.poh)} power-on hours`;
+   const ssd = dv.filter(r => r.used_pct != null); $('dWear').innerHTML = ssd.length ? ssd.map(r => `${r.used_pct}%`).join(' / ') : '—'; $('dWear2').textContent = ssd.map(r => `${r.dev} ${r.written_tb ?? '—'} TB written`).join(' · ');
+   const tt = Object.entries(D.temps || {}).filter(([k, v]) => k !== 'cpu' && v != null).sort((a, b) => b[1] - a[1]); if (tt.length) { $('dHot').innerHTML = `${tt[0][1]}<small>°C</small>`; paint('dHot', 'temp', tt[0][1]); $('dHot2').textContent = tt[0][0]; }
+   html('medT', dv.map(r => `<tr><td><b>${esc(r.dev)}</b></td><td class="k">${esc((r.model || '').replace(/^WDC\s+/, ''))} <span class="k">…${esc(r.serial_tail)}</span></td><td class="${r.health === 'PASSED' ? 'ok' : 'r'}">${esc(r.health)}</td><td><span class="pill ${r.verdict === 'OK' ? 'ok' : r.verdict === 'FAIL' ? 'r' : 'am'}">${r.verdict}</span></td>
+    <td class="n">${r.poh != null ? n(r.poh) + ' h' : '—'}<br><span class="k">${r.poh != null ? (r.poh / 8766).toFixed(1) + ' yrs' : ''}</span></td><td class="n ${r.realloc ? 'r' : ''}">${r.realloc ?? '—'}</td><td class="n ${r.pending ? 'r' : ''}">${r.pending ?? '—'}</td><td class="n ${r.uncorr ? 'r' : ''}">${r.uncorr ?? (r.media_err ?? '—')}</td>
+    <td class="n ${r.crc_new ? 'r' : ''}">${r.crc ?? '—'}${r.crc != null ? ` <span class="k">(${r.crc_new || 0})</span>` : ''}</td><td class="n">${r.used_pct != null ? r.used_pct + '% · ' + (r.written_tb ?? '—') + ' TB' : '—'}</td><td class="n ${sev('temp', (D.temps || {})[r.dev])}">${(D.temps || {})[r.dev] ?? '—'}°</td>
+    <td class="k">${r.last_test ? esc(r.last_test.type) + ' · ' + esc(r.last_test.status) + (r.poh ? ' · ' + Math.round((r.poh - r.last_test.at_hours) / 24) + 'd ago' : '') : '—'}</td></tr>`).join(''));
+   html('medNotes', dv.filter(r => (r.notes || []).length).map(r => `${esc(r.dev)}: ${r.notes.map(esc).join('; ')}`).join(' · '));
+   $('medTs').textContent = `SMART · EVERY 30 MIN · LAST SCAN ${M.ts ? ago(M.ts) : '—'}`;
+  } else html('medT', '<tr><td colspan="12" class="k">first SMART scan runs ~20 s after start</td></tr>');
+ }
+
+ if (TAB === 'zerodark' && Z) {
+  const zs = zdStages(), c = zs.cur, s5 = stat(Hs.zd), d = Z.dl;
+  $('zHead').textContent = `OPERATION ZERODARK · CHG-2026-031 · TASK ${c ? zs.ai + 1 : zs.st.length} / ${zs.st.length} · ${zs.done} DONE`;
+  const pct = c ? c.pct : 100; tw('zPct', pct, 1, '%'); $('zBar').style.width = pct + '%'; $('zStage').textContent = c ? c.name.toUpperCase() : 'OPERATION COMPLETE';
+  let line = c ? (c.note || '') : 'all tasks complete', left = null, elap = null, eta = null;
+  if (c && c.live === 'movies') { const r = Z.rate_MBps || 1; left = (Z.total_movie_bytes - Z.copied_bytes) / (r * 1e6); elap = Z.elapsed_h * 3600;
+   line = `${by(Z.copied_bytes)} OF ${by(Z.total_movie_bytes)} · ${n(Z.copied_files)} FILES`; }
+  if (c && c.live === 'downloads' && d) { elap = d.start ? D.ts - d.start : null; const r = elap > 600 ? (d.est || d.bytes_done) / elap : null; left = r ? (d.bytes_total - (d.est || d.bytes_done)) / r : null;
+   line = d.live ? `${by(d.bytes_done)} OF ${by(d.bytes_total)} · ${n(d.files_done)} / ${n(d.files_total)} FILES · ${by(d.copied)} COPIED · ${by(d.linked)} HARDLINKED (NO SPACE)${d.inflight ? ' · ' + by(d.inflight) + ' IN FLIGHT' : ''} · LIVE` : `≈ ${by(d.est || d.bytes_done)} OF ${by(d.bytes_total)} · ${n(d.files_done)} / ${n(d.files_total)} FILES · CHECKPOINT ${d.state_ts ? t2(new Date(d.state_ts * 1000)) : '—'}`; }
+  if (left != null) eta = new Date(D.ts * 1000 + left * 1000);
+  $('zLine').textContent = line + (c && c.live ? ` · ${Z.alive ? 'PROCESS RUNNING' : 'PROCESS NOT RUNNING'}` : '');
+  const hh = ZS && ZS.hhour ? ZS.hhour : '—';
+  html('zStats', [row('LIVE SPEED', `${Z.live_MBps} MB/s`, 'b'), row('5-MIN AVG', `${fx(s5 && s5.avg, 0)} MB/s`, Z.alive && c && c.live ? sev('zd5', s5 && s5.avg) : ''), row('ERRORS', n(Z.errors), Z.errors ? 'r' : 'ok'),
+   row('TASK ELAPSED', elap != null ? dur(elap) : '—'), row('TASK REMAINING', left != null ? dur(left) : (c && c.live ? 'measuring…' : '—')), row('TASK DONE ≈', eta ? `${day(eta)} ${t2(eta)}` : (c && c.when ? esc(c.when) : '—')),
+   row('NEXT TASK', zs.next ? esc(zs.next.name) : '—'), row('H-HOUR (CUTOVER)', esc(hh), 'b'), row('TARGET', 'tank/Media/zerodark')].map(x => `<div>${x}</div>`).join(''));
+  $('zTaskLbl').textContent = `${zs.done} OF ${zs.st.length} DONE${ZS && ZS.updated ? ' · PLAN UPDATED ' + esc(ZS.updated) : ''}`;
+  html('zTasks', zs.st.map((x, i) => { const [pc, pl] = ZPILL[x.status] || ['k', esc(x.status)];
+   return `<tr${i === zs.ai ? ' style="background:var(--card)"' : ''}><td class="n k">${i + 1}</td><td class="${i === zs.ai ? 'b' : ''}">${esc(x.name)}</td><td><span class="pill ${pc}">${pl}</span></td>
+    <td><div class="hbar"><div class="t"><div style="width:${x.pct}%;${x.status === 'done' ? 'background:var(--good)' : x.status === 'active' ? 'background:var(--warn)' : ''}"></div></div><span class="n" style="min-width:52px;text-align:right">${fx(x.pct, x.status === 'active' ? 1 : 0)}%</span></div></td>
+    <td class="k">${esc(x.when || '')}</td><td class="k">${esc(x.note || '')}</td></tr>`; }).join(''));
+ }
+ $('foot').textContent = `LIVE 1 s · ${MODE === 'push' ? 'PUSH STREAM' : 'POLLING data.json'} · UNITS ${D.med_ts ? Math.round(D.ts - D.med_ts) + ' s ago' : '…'} · STREAMS ${SE.ts ? Math.round(D.ts - SE.ts) + ' s ago' : '…'} · LIBRARY ${S.ts ? t2(new Date(S.ts * 1000)) : 'loading…'} · HISTORY ${HI ? (HI.t || []).length + ' MIN' : '…'} / ${H30 ? (H30.t || []).length + ' × 15 MIN' : '…'}`;
+}
+
+function evRows(list, compact) {
+ return (list || []).map(e => { const d = new Date(e.ts * 1000);
+  return compact ? `<div class="row"><span><span class="pill ${KIND[e.kind] || ''}">${esc(e.kind)}</span>${esc(e.text)}</span><span class="k">${ago(e.ts)}</span></div>`
+   : `<div class="ev"><span class="k">${day(d)} ${t2(d)}</span><span class="kd"><span class="pill ${KIND[e.kind] || ''}">${esc(e.kind)}</span></span><span>${esc(e.text)}</span><span class="k src">${esc(e.src)}</span></div>`; }).join('');
+}
+
+function drawAll() {
+ if (!D) return; const Hs = D.hist || {}, L5 = {xl: secAgo(), live: true};
+ if (TAB === 'overview') { mini('sCpu', Hs.cpu); mini('sNet', Hs.net_tx); mini('sTank', Hs.tank_w); mini('sQb', Hs.qb_up); mini('sZd', Hs.zd, 'red'); }
+ const HX = k => hser(k), xl = k => ({xl: tAt(HX(k).t), dot: false});
+ if (TAB === 'net') {
+  chart($('cNet'), [{data: Hs.net_tx || [], color: 'ink', fill: true, label: '↑'}, {data: Hs.net_rx || [], color: 'red', fill: true, label: '↓'}], {...L5, avg: 1, fmt: v => v.toFixed(v < 10 ? 2 : 0)});
+  chart($('cNet24'), [{data: HX('net_tx').data, color: 'ink', fill: true, label: '↑'}, {data: HX('net_rx').data, color: 'red', label: '↓'}], {...xl('net_tx'), avg: 1, fmt: v => v.toFixed(2)});
+  chart($('cTank'), [{data: Hs.tank_w || [], color: 'ink', fill: true, label: 'W'}, {data: Hs.tank_r || [], color: 'red', label: 'R'}], {...L5, avg: 1, fmt: v => Math.round(v)});
+  chart($('cCpu'), [{data: Hs.cpu || [], color: 'ink', fill: true, label: 'CPU'}], {...L5, max: 100, avg: 1, fmt: v => Math.round(v) + '%'});
+  const ts = (HI && HI.temps) || {}, keys = Object.keys(ts).filter(k => k !== 'cpu').sort(), pal = PAL();
+  chart($('cTemps'), keys.map((k, i) => ({data: ts[k], color: pal[i % pal.length], label: k, w: 1.3})), {xl: i => HI && HI.temps_t && HI.temps_t[i] ? t2(new Date(HI.temps_t[i] * 1000)) : '', min: 20, max: 50, fmt: v => Math.round(v) + '°', dot: false});
+  html('tempLegend', keys.map((k, i) => `<span><i style="background:${pal[i % pal.length]}"></i>${esc(k)} ${(D.temps || {})[k] ?? '—'}°</span>`).join(''));
+  chart($('cCpu24'), [{data: HX('cpu').data, color: 'ink', fill: true, label: 'CPU%'}, {data: HX('load').data.map(v => v == null ? null : v * 10), color: 'red', label: 'LOAD×10'}], {...xl('cpu'), max: 200, fmt: v => Math.round(v)});
+  chart($('cTank24'), [{data: HX('tank_w').data, color: 'ink', fill: true, label: 'W'}, {data: HX('tank_r').data, color: 'red', label: 'R'}], {...xl('tank_w'), avg: 1, fmt: v => Math.round(v)});
+  if (H30 && H30.pool_alloc) { const ps = H30.pool_size || 0; chart($('cPool'), [{data: H30.pool_alloc.map(v => v == null ? null : v / 1e12), color: 'ink', fill: true, label: 'alloc TB'}, {data: H30.pool_alloc.map(() => ps * .9 / 1e12), color: 'red', label: '90%', w: 1}], {xl: i => H30.t && H30.t[i] ? dshort(new Date(H30.t[i] * 1000)) : '', min: ps ? Math.floor(Math.min(...H30.pool_alloc.filter(Boolean)) / 1e12 * .97) : 0, max: ps ? ps / 1e12 : undefined, fmt: v => v.toFixed(1) + ' TB', dot: false}); }
+  Object.keys(D.disk_io || {}).forEach(d => { const io = D.disk_io[d]; chart($('dc-' + d), [{data: io.hw || [], color: 'ink', fill: true, w: 1.2}, {data: io.hr || [], color: 'red', w: 1.2}], {axis: false, floor: 1, live: true}); });
+ }
+ if (TAB === 'media') chart($('cStreams'), [{data: HX('streams').data, color: 'red', fill: true, label: 'streams'}], {...xl('streams'), floor: 4, avg: 1, fmt: v => v.toFixed(1)});
+ if (TAB === 'intel' && EX && EX.intel) {
+  const pd = ((EX.intel.plex || {}).daily) || {dates: [], secs: []}, jd = ((EX.intel.jf || {}).daily) || {dates: [], secs: []}, map = {};
+  pd.dates.forEach((d, i) => { map[d] = map[d] || [0, 0]; map[d][0] = pd.secs[i] / 3600; }); jd.dates.forEach((d, i) => { map[d] = map[d] || [0, 0]; map[d][1] = jd.secs[i] / 3600; });
+  const dd = Object.keys(map).sort().slice(-30);
+  chart($('cDaily'), [{data: dd.map(d => map[d][0]), color: 'ink', fill: true, label: 'Plex h'}, {data: dd.map(d => map[d][1]), color: 'red', label: 'Jellyfin h'}], {xl: i => dd[i] ? dd[i].slice(5) : '', avg: 1, fmt: v => v.toFixed(1), dot: false});
+ }
+ if (TAB === 'convoy') {
+  chart($('cQb'), [{data: Hs.qb_up || [], color: 'ink', fill: true, label: '↑'}, {data: Hs.qb_dl || [], color: 'red', label: '↓'}], {...L5, avg: 1, fmt: v => v.toFixed(2)});
+  chart($('cQb24'), [{data: HX('qb_up').data, color: 'ink', fill: true, label: '↑'}], {...xl('qb_up'), avg: 1, fmt: v => v.toFixed(2)});
+ }
+ if (TAB === 'zerodark') {
+  chart($('cZd'), [{data: Hs.zd || [], color: 'red', fill: true, label: 'copy'}], {...L5, avg: 1, fmt: v => Math.round(v)});
+  chart($('cZd24'), [{data: HX('zd').data, color: 'red', fill: true, label: 'copy'}], {...xl('zd'), avg: 1, fmt: v => Math.round(v)});
+ }
+}
+
+// ---------- data feeds: push stream (SSE :7577) with polling fallback ----------
+function onData(d) { d._recv = performance.now(); D = d; render(); }
+let pollT = null, es = null;
+function startPoll() { if (pollT) return; MODE = 'poll'; pollT = setInterval(async () => { try { const r = await fetch('data.json?_=' + Date.now(), {cache: 'no-store'}); if (r.ok) onData(await r.json()); } catch (e) { if (D) render(); } }, 1000); }
+function stopPoll() { clearInterval(pollT); pollT = null; }
+function startPush() {
+ try {
+  es = new EventSource('stream');  // same origin: nginx proxies /stream to the collector (:7577), so it also works through the tunnel
+  es.onmessage = m => { if (MODE !== 'push') { MODE = 'push'; stopPoll(); } try { onData(JSON.parse(m.data)); } catch (e) {} };
+  es.onerror = () => { startPoll(); };
+ } catch (e) { startPoll(); }
+}
+const getj = async (f, cb) => { try { const r = await fetch(f + '?_=' + Date.now(), {cache: 'no-store'}); if (r.ok) cb(await r.json()); } catch (e) {} };
+const ext = () => getj('ext.json', j => { EX = j; if (D) render(); });
+const hist = () => getj('history.json', j => { HI = j; if (D) render(); });
+const hist30 = () => getj('history30.json', j => { H30 = j; if (D) render(); });
+
+// smooth animation loop (~30 fps) while visible
+let lastDraw = 0;
+function frame(t) { if (D && !document.hidden && t - lastDraw > 33) { lastDraw = t; drawAll(); } requestAnimationFrame(frame); }
+
+// ---------- boot ----------
+THEME = store.get('arcturus.theme') || 'auto'; RANGE = store.get('arcturus.range') || '24h';
+document.querySelectorAll('#rng button').forEach(x => x.classList.toggle('on', x.dataset.r === RANGE));
+if (KIOSK) { document.body.classList.add('kiosk'); if (!store.get('arcturus.theme')) THEME = 'auto'; }
+applyTheme(); setInterval(applyTheme, 60000);
+let PAGEV = null;
+async function checkVersion() { try { const r = await fetch('index.html', {method: 'HEAD', cache: 'no-store'}); const v = r.headers.get('etag') || r.headers.get('last-modified'); if (v && PAGEV && v !== PAGEV) location.reload(); if (v) PAGEV = v; } catch (e) {} }
+checkVersion(); setInterval(checkVersion, 60000);
+setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-CA', {hour12: false}); }, 1000);
+window.addEventListener('resize', () => { if (D) drawAll(); });
+setTab(KIOSK ? 'overview' : location.hash.slice(1));
+startPoll(); startPush(); ext(); hist(); hist30();
+const zst = () => getj('zd-stages.json', j => { ZS = j; if (D) render(); }); zst(); setInterval(zst, 60000);
+setInterval(ext, 10000); setInterval(hist, 60000); setInterval(hist30, 300000);
+// ---------- AEGIS (CHG-2026-050): model text is shown with textContent only, never as HTML ----------
+const AG_ST = {ok: ['ALL CLEAR', '--good'], watch: ['WATCHING', '--warn'], action: ['NEEDS ACTION', '--bad'], critical: ['CRITICAL', '--red']};
+const AG_SEV = {critical: '--red', high: '--bad', medium: '--warn', low: '--mute', info: '--mute'};
+function renderAegis(j) {
+ const box = $('aegis'); if (!j || !j.sitrep) return; box.hidden = false;
+ const st = AG_ST[j.status] || ['—', '--mute'];
+ box.style.borderLeftColor = `var(${st[1]})`; $('agStatus').textContent = st[0]; $('agStatus').style.color = `var(${st[1]})`;
+ $('agText').textContent = j.sitrep;
+ const f = $('agFind'); f.replaceChildren();
+ (j.findings || []).slice(0, 4).forEach(x => { const d = document.createElement('div'); const b = document.createElement('span');
+  b.textContent = '■ '; b.style.color = `var(${AG_SEV[x.severity] || '--mute'})`; d.append(b, String(x.title || '') + (x.explain ? ' — ' + x.explain : '')); f.append(d); });
+ const age = Math.round((Date.now() / 1000 - j.ts) / 60);
+ const when = new Date(j.ts * 1000).toLocaleTimeString('en-CA', {hour: '2-digit', minute: '2-digit', hour12: false});
+ $('agMeta').textContent = `${j.offline ? 'brain offline · ' : ''}${(j.mode || '').toLowerCase()} mode · updated ${when}${age > 20 ? ' (' + age + ' min ago)' : ''} · spend $${(+j.usage?.today_usd || 0).toFixed(3)} today / $${(+j.usage?.month_usd || 0).toFixed(2)} month`;
+}
+const agj = () => getj('aegis/aegis.json', renderAegis); agj(); setInterval(agj, 60000);
+
+requestAnimationFrame(frame);
+if (KIOSK) {
+ const ROT = ['overview', 'net', 'media', 'pipeline', 'medic', 'zerodark', 'intel'], DWELL = (+Q.get('dwell') || 25) * 1000; let ki = 0, k0 = performance.now();
+ setInterval(() => { ki = (ki + 1) % ROT.length; k0 = performance.now(); setTab(ROT[ki]); window.scrollTo(0, 0); }, DWELL);
+ (function kb() { $('kbar').style.width = Math.min(100, 100 * (performance.now() - k0) / DWELL) + '%'; requestAnimationFrame(kb); })();
+}
+</script>
+</body>
+</html>

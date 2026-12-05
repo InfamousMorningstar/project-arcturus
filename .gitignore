@@ -1,0 +1,15 @@
+# secrets never leave the server
+.env
+*.env
+!.env.example
+secrets/
+keys.json
+*.key
+*.token
+# runtime state
+aegis/data/
+*.state
+*.jsonl
+__pycache__/
+*.pyc
+*.bak*

@@ -1,0 +1,80 @@
+# REQUISITION · Seerr (requests) + Wizarr (invites) + Cloudflare tunnel (no open ports on the router)
+networks:
+  proxy-net:
+    external: true
+
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=America/Edmonton
+      - PORT=5055
+      - EXTERNAL_URL=https://request.example.com
+    volumes:
+      - /mnt/app-pool/config/overseerr:/app/config
+    ports:
+      - "5055:5055"
+    networks:
+      - proxy-net
+    restart: unless-stopped
+
+  wizarr:
+    image: ghcr.io/wizarrrr/wizarr:latest
+    container_name: wizarr
+    environment:
+      - TZ=America/Edmonton
+      - WIZARR_ENV=production
+      - WIZARR_HOST=0.0.0.0
+      - WIZARR_PORT=5690
+      - DB_HOSTNAME=wizarr-db
+      - DB_PORT=5432
+      - DB_USERNAME=${WIZARR_DB_USER}
+      - DB_PASSWORD=${WIZARR_DB_PASSWORD}
+      - DB_NAME=wizarr
+      - REDIS_HOSTNAME=wizarr-redis
+      - REDIS_PORT=6379
+    volumes:
+      - /mnt/app-pool/config/wizarr:/data
+    depends_on:
+      - wizarr-db
+      - wizarr-redis
+    networks:
+      - proxy-net
+    restart: unless-stopped
+
+  wizarr-db:
+    image: postgres:16-alpine
+    container_name: wizarr-db
+    environment:
+      - POSTGRES_USER=${WIZARR_DB_USER}
+      - POSTGRES_PASSWORD=${WIZARR_DB_PASSWORD}
+      - POSTGRES_DB=wizarr
+    volumes:
+      - /mnt/app-pool/config/wizarr/postgres:/var/lib/postgresql/data
+    networks:
+      - proxy-net
+    restart: unless-stopped
+
+  wizarr-redis:
+    image: redis:7-alpine
+    container_name: wizarr-redis
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - /mnt/app-pool/config/wizarr/redis:/data
+    networks:
+      - proxy-net
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    volumes:
+      - /mnt/app-pool/config/cloudflared:/etc/cloudflared
+    networks:
+      - proxy-net
+    restart: unless-stopped

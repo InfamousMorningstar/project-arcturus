@@ -1,0 +1,85 @@
+# BROADCAST · Jellyfin (Intel QuickSync via /dev/dri) + Nginx Proxy Manager + Jellystat
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "568:568"
+    group_add:
+      - "107"                      # render group, for hardware transcoding
+    environment:
+      - TZ=${TZ}
+      - UMASK=002
+      - JELLYFIN_PublishedServerUrl=https://watch.example.com
+    volumes:
+      - /mnt/app-pool/config/jellyfin/config:/config
+      - /mnt/app-pool/config/jellyfin/cache:/cache
+      - /mnt/app-pool/config/jellyfin/keys:/root/.aspnet/DataProtection-Keys
+      - /mnt/app-pool/config/jellyfin/data:/data
+      - /mnt/tank/Media/zerodark/media/movies:/media/movies:ro
+      - /mnt/tank/Media/zerodark/media/tv:/media/tv:ro
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    ports:
+      - "8096:8096"
+    networks:
+      - arcturus-net
+    command: >
+      --configdir /config
+      --datadir /data
+      --cachedir /cache
+
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    environment:
+      - DISABLE_IPV6=true
+    restart: unless-stopped
+    ports:
+      - "8880:80"
+      - "8443:443"
+      - "81:81"
+    volumes:
+      - /mnt/app-pool/config/npm/data:/data
+      - /mnt/app-pool/config/npm/letsencrypt:/etc/letsencrypt
+    networks:
+      - arcturus-net
+
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    restart: unless-stopped
+    user: "568:568"
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_IP=jellystat-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${JELLYSTAT_DB_USER}
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_PASSWORD}
+      - POSTGRES_DB=${JELLYSTAT_DB_NAME}
+      - JWT_SECRET=${JELLYSTAT_JWT_SECRET}
+    ports:
+      - "3001:3000"
+    depends_on:
+      - jellystat-db
+    networks:
+      - arcturus-net
+
+  jellystat-db:
+    image: postgres:15-alpine
+    container_name: jellystat-db
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=${JELLYSTAT_DB_USER}
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_PASSWORD}
+      - POSTGRES_DB=${JELLYSTAT_DB_NAME}
+    volumes:
+      - /mnt/app-pool/config/jellystat-db:/var/lib/postgresql/data
+    stop_grace_period: 30s
+    networks:
+      - arcturus-net
+
+networks:
+  arcturus-net:
+    driver: bridge

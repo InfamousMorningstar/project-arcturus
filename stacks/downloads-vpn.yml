@@ -1,0 +1,89 @@
+# CONVOY · qBittorrent behind PIA WireGuard + Flood UI + cross-seed
+# Every app mounts ONE dataset (/data) so imports and cross-seeds are hardlinks, not copies (see docs/ZERODARK.md).
+services:
+  qbittorrent-vpn:
+    image: ghcr.io/hotio/qbittorrent:latest
+    container_name: qbittorrent-vpn
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    ports:
+      - "8080:8080"         # WebUI
+      - "8999:8999"         # Torrent TCP
+      - "8999:8999/udp"     # Torrent UDP
+    environment:
+      - PUID=568
+      - PGID=568
+      - UMASK=002
+      - TZ=America/Edmonton
+      # --- VPN ---
+      - VPN_ENABLED=true
+      - VPN_CONF=wg0
+      - VPN_PROVIDER=pia
+      - VPN_FIREWALL_TYPE=auto
+      - VPN_TYPE=wireguard
+      - VPN_PIA_USER=${VPN_PIA_USER}
+      - VPN_PIA_PASS=${VPN_PIA_PASS}
+      - VPN_LAN_LEAK_ENABLED=false
+      - VPN_AUTO_PORT_FORWARD=true
+      - VPN_PIA_PREFERRED_REGION=swiss
+      - VPN_LAN_NETWORK=192.168.1.0/24
+      - VPN_EXPOSE_PORTS=8080,8999
+      # --- qBittorrent ---
+      - WEBUI_PORTS=8080/tcp
+      - LIBTORRENT=v1
+      - QBITTORRENT_WEBUI_USERNAME=${QBITTORRENT_WEBUI_USERNAME}
+      - QBITTORRENT_WEBUI_PASSWORD=${QBITTORRENT_WEBUI_PASSWORD}
+    volumes:
+      - /mnt/app-pool/config/qbittorrent:/config
+      - /mnt/tank/Media/zerodark:/data
+      - /mnt/tank/Watch:/watch
+    networks:
+      - torrent_net
+
+  flood:
+    image: jesec/flood:latest
+    container_name: flood
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=America/Edmonton
+    command: >
+      --host 0.0.0.0
+      --port 3000
+      --qburl http://qbittorrent-vpn:8080
+      --qbuser ${QBITTORRENT_WEBUI_USERNAME}
+      --qbpass ${QBITTORRENT_WEBUI_PASSWORD}
+    depends_on:
+      - qbittorrent-vpn
+    networks:
+      - torrent_net
+
+  cross-seed:
+    image: ghcr.io/cross-seed/cross-seed:latest
+    container_name: cross-seed
+    restart: unless-stopped
+    environment:
+      - CONFIG_DIR=/config
+      - TZ=America/Edmonton
+      - PUID=568
+      - PGID=568
+    user: "568:568"
+    ports:
+      - "2468:2468"
+    volumes:
+      - /mnt/app-pool/config/cross-seed:/config
+      - /mnt/tank/Media/zerodark:/data     # same dataset as qBit -> hardlinks work
+    command: ["daemon"]
+    depends_on:
+      - qbittorrent-vpn
+    networks:
+      - torrent_net
+
+networks:
+  torrent_net:
+    driver: bridge

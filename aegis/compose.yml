@@ -1,0 +1,20 @@
+name: aegis
+services:
+  aegis:
+    build: ./build
+    image: aegis:phase1
+    container_name: aegis
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      - TZ=America/Edmonton
+    volumes:
+      - /mnt/app-pool/config/centauri/www:/in:ro
+      - /mnt/app-pool/config/centauri/www/aegis:/public
+      - /mnt/app-pool/config/aegis/app:/app:ro
+      - /mnt/app-pool/config/aegis/data:/data
+      - /mnt/app-pool/config/aegis/secrets:/secrets:ro
+    mem_limit: 256m
+    cpus: 0.5

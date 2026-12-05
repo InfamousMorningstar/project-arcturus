@@ -1,0 +1,32 @@
+# JANITOR · warns and removes Plex users who stop watching (my own project: InfamousMorningstar/plex-autoprune)
+services:
+  plex-autoprune-daemon:
+    build:
+      context: https://github.com/InfamousMorningstar/plex-autoprune.git#latest
+      dockerfile: Dockerfile
+    container_name: plex-autoprune-daemon
+    restart: unless-stopped
+    network_mode: "host"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      TZ: America/Edmonton
+      PLEX_TOKEN: ${PLEX_TOKEN}
+      PLEX_SERVER_NAME: "Centauri"
+      TAUTULLI_URL: "http://127.0.0.1:8181"
+      TAUTULLI_API_KEY: ${TAUTULLI_API_KEY}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      WARN_DAYS: "27"
+      KICK_DAYS: "30"
+      CHECK_NEW_USERS_SECS: "300"
+      CHECK_INACTIVITY_SECS: "1800"
+      DRY_RUN: "false"
+      VIP_NAMES: ${VIP_NAMES}          # comma-separated Plex usernames that are never pruned
+      DISCORD_WEBHOOK: ${DISCORD_WEBHOOK}
+      LINK_DISCORD: ${LINK_DISCORD}
+    volumes:
+      - /mnt/app-pool/config/tautulli/prunedaemon:/app/state

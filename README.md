@@ -43,7 +43,7 @@
 
 ---
 
-> **TL;DR:** A Lenovo desktop in a closet, pretending very hard to be a datacenter. It runs my media, backs up my life, has a mission-control dashboard that looks like it belongs in a war room, and is now supervised by an AI that writes me a status report every 15 minutes and refuses to obey torrent names. This repo is the sanitized config, code and lore.
+> **TL;DR:** An i7-8700K with a drive enclosure I fabricated myself, pretending very hard to be a datacenter. (It used to be called Centauri; after a rebuild and more storage it became ARCTURUS.) It runs my media, backs up my life, has a mission-control dashboard that looks like it belongs in a war room, and is now supervised by an AI that writes me a status report every 15 minutes and refuses to obey torrent names. This repo is the sanitized config, code and lore.
 
 <details>
 <summary><b>📖 Table of contents</b></summary>
@@ -79,6 +79,7 @@ Every change goes through a written process (change records `CHG-YYYY-NNN`, inci
 |:--|:--|
 | 💾 **Storage** | 8 × 20 TB WD drives · ZFS **RAIDZ2** (any 2 can die) · ~146 TB usable |
 | 🎬 **Library** | ~5,000 movies · 330+ series · 14,500+ episodes |
+| 📝 **Full write-up** | [Project ARCTURUS on my blog](https://portfolio.ahmxd.net/blog/project-arcturus/) |
 | 🌊 **Seeding** | 7,100+ torrents · 113 TB · all hardlinked, zero duplicates |
 | 🐳 **Containers** | 30+ across Portainer stacks + TrueNAS apps |
 | 🧪 **Biggest migration** | 58 TB moved, checksum-verified, **~11 min** of downtime |
@@ -274,7 +275,7 @@ Found something I missed? Open an issue, or better, tell me privately.
 - [x] AEGIS phase 1: shadow mode, Telegram, morning brief
 - [ ] AEGIS phase 2: tool-less "reader" for untrusted text, track-record scoring, promotion requests
 - [ ] AEGIS learns from my ops vault (incident history, runbooks)
-- [ ] Off-site backups (3-2-1) for photos, files and configs
+- [ ] Real 3-2-1 backups (today: 2-2-1, a weekly encrypted cloud copy of photos + configs)
 - [ ] UPS with clean auto-shutdown
 - [ ] New chassis: Jonsbo N5 · i5-14500 · 12 bays
 - [ ] VLANs + managed 2.5 GbE switch

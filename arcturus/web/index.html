@@ -123,7 +123,7 @@ body.kiosk #kbar{display:block}
 <a href="#convoy" data-t="convoy">CONVOY</a>
 <a href="#units" data-t="units">UNITS</a>
 <a href="#medic" data-t="medic">MEDIC<span class="badge" id="bMedic" hidden></span></a>
-<a href="#zerodark" data-t="zerodark">ZERODARK</a>
+<a href="#sigint" data-t="sigint">NET SIGINT</a>
 </nav>
 <div class="ctl">
 <span>HISTORY</span><span class="grp rng" id="rng"><button data-r="24h" class="on">24H</button><button data-r="7d">7D</button><button data-r="30d">30D</button></span>
@@ -144,8 +144,7 @@ body.kiosk #kbar{display:block}
 <div class="kpi"><span class="l">TANK WRITE</span><span class="v" id="kTank">—</span><span class="a" id="aTank"></span><canvas id="sTank"></canvas></div>
 <div class="kpi"><span class="l">CONVOY ↑</span><span class="v" id="kQb">—</span><span class="a" id="aQb"></span><canvas id="sQb"></canvas></div>
 <div class="kpi"><span class="l">WATCHING NOW</span><span class="v" id="kStreams">—</span><span class="a" id="aStreams"></span><span class="k" id="kStreams2"></span></div>
-<div class="kpi"><span class="l">ZERODARK</span><span class="v r" id="kZd">—</span><span class="a" id="aZd"></span><canvas id="sZd"></canvas></div>
-<div class="kpi"><span class="l">TANK FULL (90%)</span><span class="v" id="kFull">—</span><span class="a" id="aFull"></span></div>
+<div class="kpi"><span class="l">TANK USED</span><span class="v" id="kFull">—</span><span class="a" id="aFull"></span></div>
 <div class="kpi"><span class="l">MEDIC</span><span class="v" id="kMedic">—</span><span class="a" id="aMedic"></span></div>
 </div>
 <div class="g3">
@@ -288,18 +287,27 @@ body.kiosk #kbar{display:block}
 <div class="k">REALLOC / PENDING / UNCORR above 0 = the disk surface is wearing. CRC = data garbled on the cable or backplane (fix: reseat or replace the cable). Lifetime CRC counts are kept as a baseline; only <b>new</b> ones raise a flag. SSD WEAR = % of the rated write endurance used.</div>
 </section>
 
-<!-- ============ ZERODARK ============ -->
-<section class="tab" id="t-zerodark">
-<div style="display:flex;flex-wrap:wrap;gap:30px;align-items:flex-end">
-<div><div class="k" style="letter-spacing:1px;font-family:var(--fh);font-weight:600" id="zHead">OPERATION ZERODARK · CHG-2026-031</div><div class="big r" id="zPct">—</div><div class="b" style="font-family:var(--fh);letter-spacing:1px" id="zStage"></div></div>
-<div style="flex:1;min-width:280px"><div class="bar thick shimmer"><div id="zBar" style="width:0;background:var(--red)"></div></div><div class="k" id="zLine"></div></div>
+<!-- ============ NET SIGINT (CHG-2026-062) ============ -->
+<section class="tab" id="t-sigint">
+<div id="nsBan" style="border:2px solid var(--warn);padding:10px 12px;font-family:var(--fh);letter-spacing:.5px">WAITING FOR PHASE 0 PROBE DATA…</div>
+<div class="kpis" id="nsK"></div>
+<div class="g2" id="nsSoak" style="display:none">
+<div><h2>PHASE 1 SOAK RUN 2 <small>PER CONTAINER · DEC 13–16 · COUNTED BYTES · NOT AUTHORITATIVE</small></h2><div class="scroll"><table><thead><tr><th>UNIT</th><th>CONTAINER</th><th class="n">SENT (UP)</th><th class="n">RECEIVED (DOWN)</th></tr></thead><tbody id="nsSoakApps"></tbody></table></div><div class="k" id="nsSoakAppsN" style="margin-top:6px"></div></div>
+<div><h2>SOAK RUN 2 TOTALS <small>NAS NIC · EDMONTON DAYS</small></h2><div id="nsSoakTot"></div><div class="scroll" style="margin-top:8px"><table><thead><tr><th>DAY</th><th class="n">NIC IN</th><th class="n">NIC OUT</th></tr></thead><tbody id="nsSoakDays"></tbody></table></div><div class="k" id="nsSoakN" style="margin-top:6px"></div></div>
 </div>
 <div class="g2">
-<div><h2>COPY SPEED <small>LIVE · 5 MIN</small></h2><canvas class="chart tall" id="cZd"></canvas></div>
-<div><h2>COPY SPEED <small id="lZd24">24 H</small></h2><canvas class="chart tall" id="cZd24"></canvas></div>
+<div><h2>PER CONTAINER <small>CONTAINER INTERFACE · SINCE RUN START</small></h2><div class="scroll"><table><thead><tr><th>UNIT</th><th>CONTAINER</th><th class="n">IN (RX)</th><th class="n">OUT (TX)</th><th class="n">RESETS</th></tr></thead><tbody id="nsApps"></tbody></table></div><div class="k" id="nsAppsN" style="margin-top:6px"></div></div>
+<div><h2>QBITTORRENT <small>TORRENT PAYLOAD · SINCE RUN START</small></h2><div class="scroll"><table><thead><tr><th>TORRENT</th><th class="n">UP</th><th class="n">DOWN</th></tr></thead><tbody id="nsTor"></tbody></table></div><div class="k" id="nsTorN" style="margin-top:6px"></div></div>
 </div>
-<div><h2>STATUS <small>CURRENT TASK</small></h2><div class="g3" id="zStats"></div></div>
-<div><h2>TASKS <small id="zTaskLbl">ALL STAGES</small></h2><div class="scroll"><table><thead><tr><th>#</th><th>TASK</th><th>STATUS</th><th style="min-width:160px">PROGRESS</th><th>WHEN</th><th>NOTE</th></tr></thead><tbody id="zTasks"></tbody></table></div></div>
+<div class="g2">
+<div><h2>HOST INTERFACES <small>PHYSICAL / BRIDGE · SINCE RUN START</small></h2><div class="scroll"><table><thead><tr><th>IFACE</th><th class="n">IN</th><th class="n">OUT</th><th class="n">NOW IN</th><th class="n">NOW OUT</th><th class="n">RESETS</th></tr></thead><tbody id="nsHost"></tbody></table></div><div id="nsOther" style="margin-top:10px"></div></div>
+<div><h2>PROBE HEALTH <small>ADAPTERS · COUNTER GENERATIONS</small></h2><div class="scroll"><table><thead><tr><th>ADAPTER</th><th class="n">OK</th><th class="n">ERRORS</th><th>LAST OK</th></tr></thead><tbody id="nsHealth"></tbody></table></div><div id="nsGen" style="margin-top:10px"></div></div>
+</div>
+<div class="g2">
+<div><h2>PHASE PLAN <small>PHASE 1 SOAK APPROVED · NOTHING AUTHORITATIVE YET</small></h2><div class="scroll"><table><thead><tr><th>PHASE</th><th>SCOPE</th><th>STATUS</th></tr></thead><tbody id="nsPh"></tbody></table></div></div>
+<div><h2>MILESTONES <small>EDMONTON TIME</small></h2><div class="scroll"><table><thead><tr><th>WHEN</th><th>WHAT</th><th>STATE</th></tr></thead><tbody id="nsMs"></tbody></table></div><h2 style="margin-top:14px">NEEDS APPROVAL FIRST</h2><div id="nsPend"></div></div>
+</div>
+<div class="k">Each domain is shown on its own and never added to another: container interfaces include container-to-container traffic, qBit payload excludes protocol overhead, NPM counts only completed responses. Router WAN totals are not on this page. Per-user and monthly totals arrive in Phase 2 after the ledger is approved.</div>
 </section>
 
 <footer><span id="foot">AWAITING FIRST CONTACT…</span><span>END SITREP · ARCTURUS · LAN ONLY · NO CREDENTIALS DISPLAYED</span></footer>
@@ -327,7 +335,6 @@ const CODES = {
 const NOTES = [
  ['VAULT (Seafile) client stalled since 11-17','open'],
  ['INC-2026-015 buffering report (Toby)','awaiting user'],
- ['Watchtower paused for ZERODARK','by design'],
  ['NAS clock is PST (UTC-8) — Alberta = NAS + 2 h','note']
 ];
 const KIND = {PLAY:'ok',STOP:'k',GRAB:'',IMPORT:'ok',COMPLETE:'ok',REQUEST:'am',UNIT:'k',ALERT:'r',FAIL:'r',DELETE:'am',RENAME:'k',NET:'am'};
@@ -447,7 +454,7 @@ const tAt = arr => i => { if (!arr || !arr[i]) return ''; const d = new Date(arr
 const a24 = (k, d = 1, u = '') => { const s = stat(hser(k).data); if (!s) return 'history building…'; const m = mm(k), lo = TH[k] && TH[k][2] < 0; return `${RANGE.toUpperCase()} AVG ${fx(s.avg, d)}${u} · ${lo ? 'MIN' : 'PEAK'} ${fx(lo ? m.min : m.max, d)}${u}`; };
 
 function setTab(t) {
- TAB = ['overview', 'net', 'media', 'intel', 'pipeline', 'comms', 'convoy', 'units', 'medic', 'zerodark'].includes(t) ? t : 'overview';
+ TAB = ['overview', 'net', 'media', 'intel', 'pipeline', 'comms', 'convoy', 'units', 'medic', 'sigint'].includes(t) ? t : 'overview';
  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === TAB));
  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + TAB));
  if (D) render();
@@ -473,7 +480,6 @@ function frictionList(S, st, R, So, P, Z, failed, recent) {
  if (st.missingFiles) fr.push([`${st.missingFiles} torrents missing files`, 'pre-existing']);
  (D.pools || []).forEach(p => { if (parseInt(p.frag) > 50) fr.push([`${p.name} fragmentation ${p.frag}`, 'monitor']); if (p.health !== 'ONLINE') fr.push([`POOL ${p.name} ${p.health}`, 'ACTION']); });
  Object.entries(D.temps || {}).forEach(([d, t]) => { if (t != null && d !== 'cpu' && t >= 45) fr.push([`${d} at ${t}°C`, 'ACTION']); });
- if (Z && !Z.alive && Z.phase !== 'done') fr.push(['ZERODARK copy process not running', 'ACTION']);
  if (D.sessions?.jf_key && !D.sessions?.jf_ok) fr.push(['Jellyfin sessions unreachable', 'check']);
  if (EX) {
   Object.values(EX.medic?.drives || {}).forEach(r => { if (r.verdict !== 'OK') fr.push([`MEDIC: ${r.dev} ${r.verdict}`, r.verdict === 'FAIL' ? 'ACTION' : 'warning']); });
@@ -481,7 +487,7 @@ function frictionList(S, st, R, So, P, Z, failed, recent) {
   const N = EX.network || {}; if (N.vpn && N.vpn.ip && !N.leak_ok) fr.push(['VPN exit IP equals home IP: possible leak', 'ACTION']);
   (N.tunnels || []).forEach(t => { if (t.status !== 'running') fr.push([`${t.name} tunnel ${t.status}`, 'ACTION']); else if (t.err_1h > 5) fr.push([`${t.name}: ${t.err_1h} errors in last hour`, 'warning']); });
  }
- const fc = H30 && H30.forecast; if (fc && fc.full90_ts && fc.span_days >= 1 && (fc.full90_ts - Date.now() / 1000) < 90 * 86400) fr.push([`tank reaches 90% around ${dshort(new Date(fc.full90_ts * 1000))}`, 'warning']);
+ { const tk = H30 && H30.tank; if (tk && tk.used != null && tk.avail != null) { const pc = 100 * tk.used / (tk.used + tk.avail); if (pc >= 80) fr.push([`tank ${pc.toFixed(1)}% used`, pc >= 90 ? 'ACTION' : 'watch']); } }
  NOTES.forEach(x => fr.push(x));
  return fr;
 }
@@ -517,10 +523,9 @@ function render() {
   tw('kTank', D.tank_io.w, 0, 'MB/s'); $('aTank').textContent = a24('tank_w', 0, '');
   tw('kQb', (q.up_info_speed || 0) / 1e6, 2, 'MB/s'); $('aQb').textContent = a24('qb_up', 2, '');
   tw('kStreams', ses.length, 0); $('aStreams').textContent = a24('streams', 1, ''); $('kStreams2').textContent = `${ses.filter(x => x.method === 'TRANSCODE').length} transcoding`;
-  if (Z) { const zs = zdStages(); tw('kZd', zs.cur ? zs.cur.pct : 100, 1, '%'); paint('kZd', 'errors', Z.errors); $('aZd').textContent = zs.cur ? `TASK ${zs.ai + 1}/${zs.st.length} · ${zs.cur.short || zs.cur.name} · ${Z.live_MBps} MB/s` : `ALL ${zs.st.length} TASKS DONE`; }
-  const fc = H30 && H30.forecast;
-  if (fc && fc.span_days >= 1) { $('kFull').innerHTML = fc.full90_ts ? esc(dshort(new Date(fc.full90_ts * 1000)) + ' ' + new Date(fc.full90_ts * 1000).getFullYear()) : 'NOT GROWING'; $('aFull').textContent = `growth ${by(Math.max(0, fc.bytes_per_day))}/day over ${fc.span_days} d${Z && Z.phase !== 'done' ? ' · inflated by ZERODARK copy' : ''}`; }
-  else { $('kFull').textContent = '—'; $('aFull').textContent = 'needs 1 day of history'; }
+  const tk = H30 && H30.tank, tib = b => (b / 2 ** 40).toFixed(1) + ' TiB';
+  if (tk && tk.used != null && tk.avail != null) { const tot = tk.used + tk.avail, dl = (d, l) => d ? `${d.bytes < 0 ? '−' : '+'}${by(Math.abs(d.bytes))} ${l}` : `${l}: collecting`; $('kFull').textContent = (100 * tk.used / tot).toFixed(1) + '%'; $('aFull').textContent = `${tib(tk.used)} of ${tib(tot)} · ${dl(tk.d24, 'last 24 h')} · ${dl(tk.d7, 'last 7 d')}`; $('aFull').title = `zfs used/available tank, sampled ${new Date(tk.ts * 1000).toLocaleString()}`; }
+  else { $('kFull').textContent = '—'; $('aFull').textContent = 'first zfs sample within 15 min'; }
   $('kMedic').innerHTML = drives.length ? `<span class="${dok === drives.length ? 'ok' : 'r'}">${dok}/${drives.length}</span><small>OK</small>` : '—';
   $('aMedic').textContent = drives.length ? (dok === drives.length ? 'all drives healthy' : drives.filter(r => r.verdict !== 'OK').map(r => r.dev + ' ' + r.verdict).join(' · ')) : 'first scan pending';
   html('host', row('PLATFORM', 'TrueNAS ' + esc(D.version)) + row('KERNEL', esc(D.kernel)) +
@@ -539,7 +544,7 @@ function render() {
   $('scoreLbl').textContent = RANGE.toUpperCase() + ' · NOW · AVG · MIN · PEAK';
   const SC = [['CPU %', D.cpu_pct, 'cpu', 1], ['LOAD 1M', D.load[0], 'load', 2], ['RAM AVAIL GiB', D.mem.avail_gib, 'mem_avail', 1], ['NET ↑ MB/s', D.net.tx_MBps, 'net_tx', 2], ['NET ↓ MB/s', D.net.rx_MBps, 'net_rx', 2],
    ['TANK READ MB/s', D.tank_io.r, 'tank_r', 0], ['TANK WRITE MB/s', D.tank_io.w, 'tank_w', 0], ['CONVOY ↑ MB/s', (q.up_info_speed || 0) / 1e6, 'qb_up', 2], ['CONVOY ↓ MB/s', (q.dl_info_speed || 0) / 1e6, 'qb_dl', 2],
-   ['STREAMS', ses.length, 'streams', 1], ['ZERODARK MB/s', Z ? Z.live_MBps : null, 'zd', 0]];
+   ['STREAMS', ses.length, 'streams', 1]];
   html('score', SC.map(([l, v, k, d]) => { const hs = hser(k), s = stat(hs.data) || {}, m = mm(k); const vmax = m.max != null && v != null ? Math.max(m.max, v) : m.max, vmin = m.min != null && v != null ? Math.min(m.min, v) : m.min; return `<tr><td class="k">${l}</td><td class="n b ${sev(k, v)}">${fx(v, d)}</td><td class="n ${sev(k, s.avg)}">${fx(s.avg, d)}</td><td class="n ${sev(k, vmin)}">${fx(vmin, d)}</td><td class="n ${sev(k, vmax)}">${fx(vmax, d)}</td><td>${svgSpark(hs.data.filter(x => x != null).slice(-240), 110, 18)}</td></tr>`; }).join(''));
   const up = (x, s) => x.up ? s : '<span class="r">NO CONTACT</span>', hw = x => (x.health || []).length ? ` · <span class="r">${x.health.length} warn</span>` : '';
   html('recon', `<div class="row"><span>RECON-M <span class="k">Radarr</span></span><span>${up(R, `${n(R.on_disk)} / ${n(R.total)} · ${R.size_tb ?? '—'} TB · queue ${n(R.queue)}${hw(R)}`)}</span></div>` +
@@ -566,8 +571,7 @@ function render() {
   html('perim', `<div>${row('VPN EXIT', V.ip ? `${esc(V.city)}, ${esc(V.country)}` : '—', 'b')}${row('VPN IP', esc(V.ip))}${row('PROVIDER', esc(V.org))}${row('HOME WAN', Wn.ip ? `${esc(Wn.ip)} · ${esc(Wn.city)}` : '—')}${row('LEAK CHECK', V.ip ? (N.leak_ok ? '<span class="ok">VPN IP ≠ HOME IP ✓</span>' : '<span class="r">SAME IP: LEAK</span>') : '—')}${row('CHECKED', N.ts ? ago(N.ts) : '—')}</div>` +
    `<div>${row('TAILSCALE', `${esc(TS.self)} · ${esc(TS.state)}`, 'b')}${(TS.peers || []).map(p => `<div class="row"><span><span class="dot ${p.online ? 'ok' : 'off'}"></span>${esc(p.name)} <span class="k">${esc(p.os)}</span>${p.exit ? ' <span class="pill am">EXIT</span>' : ''}</span><span class="k">${p.online ? 'online' : (p.last && !p.last.startsWith('0001') ? ago(Date.parse(p.last) / 1000) : 'offline')}</span></div>`).join('')}</div>` +
    `<div>${(N.tunnels || []).map(t => `${row(t.name.toUpperCase(), t.status === 'running' ? '<span class="ok">● RUNNING</span>' : `<span class="r">${esc(t.status)}</span>`, 'b')}${row('UP SINCE', t.since ? ago(Date.parse(t.since) / 1000) : '—')}${row('CONNECTIONS REGISTERED', n(t.registered))}${row('ERRORS · 1 H', n(t.err_1h), t.err_1h ? 'r' : '')}${row('RESTARTS', n(t.restarts))}`).join('<div style="height:10px"></div>') || '<div class="empty">NO TUNNEL DATA YET</div>'}</div>`);
-  const fc = H30 && H30.forecast;
-  html('poolLeg', `<span><i style="background:var(--ink)"></i>ALLOCATED</span>${H30 && H30.pool_size ? `<span>SIZE ${by(H30.pool_size)} · 90% LINE = ${by(H30.pool_size * .9)}</span>` : ''}${fc && fc.span_days >= 1 ? `<span>GROWTH ${by(Math.max(0, fc.bytes_per_day))}/DAY</span>` : '<span>FORECAST AFTER 1 DAY OF DATA</span>'}`);
+  html('poolLeg', `<span><i style="background:var(--ink)"></i>ALLOCATED</span>${H30 && H30.pool_size ? `<span>SIZE ${by(H30.pool_size)} · 90% LINE = ${by(H30.pool_size * .9)}</span>` : ''}${H30 && H30.tank && H30.tank.d24 ? `<span>MEASURED 24 H ${H30.tank.d24.bytes < 0 ? '−' : '+'}${by(Math.abs(H30.tank.d24.bytes))} (zfs used)</span>` : ''}`);
  }
 
  if (TAB === 'media') {
@@ -672,7 +676,7 @@ function render() {
   } else html('medT', '<tr><td colspan="12" class="k">first SMART scan runs ~20 s after start</td></tr>');
  }
 
- if (TAB === 'zerodark' && Z) {
+ if (false && TAB === 'zerodark' && Z) { // CHG-2026-061: tab removed, kept for rollback reference
   const zs = zdStages(), c = zs.cur, s5 = stat(Hs.zd), d = Z.dl;
   $('zHead').textContent = `OPERATION ZERODARK · CHG-2026-031 · TASK ${c ? zs.ai + 1 : zs.st.length} / ${zs.st.length} · ${zs.done} DONE`;
   const pct = c ? c.pct : 100; tw('zPct', pct, 1, '%'); $('zBar').style.width = pct + '%'; $('zStage').textContent = c ? c.name.toUpperCase() : 'OPERATION COMPLETE';
@@ -704,7 +708,7 @@ function evRows(list, compact) {
 
 function drawAll() {
  if (!D) return; const Hs = D.hist || {}, L5 = {xl: secAgo(), live: true};
- if (TAB === 'overview') { mini('sCpu', Hs.cpu); mini('sNet', Hs.net_tx); mini('sTank', Hs.tank_w); mini('sQb', Hs.qb_up); mini('sZd', Hs.zd, 'red'); }
+ if (TAB === 'overview') { mini('sCpu', Hs.cpu); mini('sNet', Hs.net_tx); mini('sTank', Hs.tank_w); mini('sQb', Hs.qb_up); }
  const HX = k => hser(k), xl = k => ({xl: tAt(HX(k).t), dot: false});
  if (TAB === 'net') {
   chart($('cNet'), [{data: Hs.net_tx || [], color: 'ink', fill: true, label: '↑'}, {data: Hs.net_rx || [], color: 'red', fill: true, label: '↓'}], {...L5, avg: 1, fmt: v => v.toFixed(v < 10 ? 2 : 0)});
@@ -730,7 +734,7 @@ function drawAll() {
   chart($('cQb'), [{data: Hs.qb_up || [], color: 'ink', fill: true, label: '↑'}, {data: Hs.qb_dl || [], color: 'red', label: '↓'}], {...L5, avg: 1, fmt: v => v.toFixed(2)});
   chart($('cQb24'), [{data: HX('qb_up').data, color: 'ink', fill: true, label: '↑'}], {...xl('qb_up'), avg: 1, fmt: v => v.toFixed(2)});
  }
- if (TAB === 'zerodark') {
+ if (false && TAB === 'zerodark') {
   chart($('cZd'), [{data: Hs.zd || [], color: 'red', fill: true, label: 'copy'}], {...L5, avg: 1, fmt: v => Math.round(v)});
   chart($('cZd24'), [{data: HX('zd').data, color: 'red', fill: true, label: 'copy'}], {...xl('zd'), avg: 1, fmt: v => Math.round(v)});
  }
@@ -787,10 +791,54 @@ function renderAegis(j) {
  $('agMeta').textContent = `${j.offline ? 'brain offline · ' : ''}${(j.mode || '').toLowerCase()} mode · updated ${when}${age > 20 ? ' (' + age + ' min ago)' : ''} · spend $${(+j.usage?.today_usd || 0).toFixed(3)} today / $${(+j.usage?.month_usd || 0).toFixed(2)} month`;
 }
 const agj = () => getj('aegis/aegis.json', renderAegis); agj(); setInterval(agj, 60000);
+// ---- NET SIGINT (CHG-2026-062): Phase 0 probe, measured counters only, nothing estimated ----
+let NS = null;
+const nsj = () => getj('netsigint.json', j => { NS = j; if (TAB === 'sigint') renderNS(); }); nsj(); setInterval(nsj, 5000);
+setInterval(() => { if (TAB === 'sigint' && NS) renderNS(); }, 1000);
+function renderNS() {
+ const j = NS, now = Date.now(), h = j.host || {}, last = Math.max(0, ...Object.values(h).map(v => v.last_ms || 0)), age = (now - last) / 1000, stale = age > 30;
+ const nic = h.enp3s0 || {}, li = nic.last_interval, q = j.qbit || {}, t = j.tailscale || {}, w = j.npm || {}, ap = j.apps || {};
+ const errs = (j.health || []).reduce((s, a) => s + (a.err || 0), 0);
+ html('nsBan', `<b>PHASE ${esc(j.phase)} · ${j.validated ? 'VALIDATED' : 'UNVALIDATED'} · MEASURED ONLY</b> · probe ${esc(j.run && j.run.version)} · since ${esc(j.run && j.run.started_local)} · ends ${esc(j.run && j.run.ends_local)} · ${j.frozen ? `<span class="am b">${esc(j.frozen)}</span>` : stale ? `<span class="r b">PROBE NOT SAMPLING · last sample ${dur(age)} ago</span>` : `<span class="ok">LIVE · ${Math.round(age)}s old</span>`}<div class="k" style="margin-top:4px;font-family:var(--fb,inherit);letter-spacing:0">${esc(j.rules)}</div>`);
+ const kp = (l, v, a, c = '') => `<div class="kpi"><span class="l">${l}</span><span class="v ${c}">${v}</span><span class="a">${a}</span></div>`;
+ html('nsK', [
+  kp('NAS NIC IN', by(nic.rx), 'enp3s0 · since run start'),
+  kp('NAS NIC OUT', by(nic.tx), 'enp3s0 · since run start'),
+  kp('NIC NOW', li ? `${sp(li.rx_Bps)}<small>in</small>` : '—', li ? `out ${sp(li.tx_Bps)} · last ${fx(li.interval_s, 0)} s interval` : 'waiting for 2 samples'),
+  kp('QBIT PAYLOAD UP', by(q.session_payload_up), `down ${by(q.session_payload_down)} · session counters`),
+  kp('NPM RESPONSES', by(w.body_bytes), `${n(w.requests)} completed requests`),
+  kp('TAILSCALE NODE', by((t.node_in || 0) + (t.node_out || 0)), `in ${by(t.node_in)} · out ${by(t.node_out)} · whole node`),
+  kp('PROBE ERRORS', n(errs), `${(j.health || []).length} adapters`, errs ? 'r' : 'ok')
+ ].join(''));
+ html('nsApps', (ap.top || []).map(a => `<tr><td class="b">${esc((CODES[a.name] || [''])[0])}</td><td>${esc(a.name)}</td><td class="n">${by(a.rx)}</td><td class="n">${by(a.tx)}</td><td class="n ${a.resets ? 'am' : 'k'}">${a.resets}</td></tr>`).join('') +
+  `<tr><td></td><td class="k">${n(Math.max(0, (ap.count || 0) - (ap.top || []).length))} others</td><td class="n k">${by(ap.others_rx)}</td><td class="n k">${by(ap.others_tx)}</td><td></td></tr>`);
+ html('nsAppsN', `${esc(ap.domain)}. Not covered: ${esc((ap.not_covered || []).join(', '))}.`);
+ html('nsTor', (q.top || []).map(x => `<tr><td>${esc(String(x.name).slice(0, 70))}</td><td class="n">${by(x.up)}</td><td class="n">${by(x.down)}</td></tr>`).join('') || '<tr><td class="k" colspan="3">no torrent moved data since run start</td></tr>');
+ html('nsTorN', `${n(q.torrents_with_traffic)} torrents moved data · session resets ${n(q.session_resets)} · probe's own API reads ${by(q.probe_api_bytes)} (observer traffic, shown, not subtracted)`);
+ html('nsHost', Object.entries(h).map(([k, v]) => `<tr><td class="b">${esc(k)}</td><td class="n">${by(v.rx)}</td><td class="n">${by(v.tx)}</td><td class="n">${v.last_interval ? sp(v.last_interval.rx_Bps) : '—'}</td><td class="n">${v.last_interval ? sp(v.last_interval.tx_Bps) : '—'}</td><td class="n ${v.resets ? 'am' : 'k'}">${v.resets}</td></tr>`).join(''));
+ const rot = Object.entries(w.rotation || {}).map(([k, v]) => `${esc(k)} ${n(v)}`).join(', ') || 'none yet';
+ html('nsOther', row('NPM stream bytes', by(w.stream_body_bytes)) + row('NPM log rotations', rot) + row('Tailscale counter resets', n(t.resets)) + `<div class="k" style="margin-top:4px">Tailscale: ${esc(t.domain)}.</div>`);
+ html('nsHealth', (j.health || []).map(a => `<tr><td>${esc(a.adapter)}</td><td class="n">${n(a.ok)}</td><td class="n ${a.err ? 'r b' : 'k'}">${n(a.err)}</td><td>${a.last_ok_ms ? ago(a.last_ok_ms / 1000) : '—'}</td></tr>`).join(''));
+ html('nsGen', '<div class="k">RECENT COUNTER GENERATION CHANGES (container restarts / recreations)</div>' + ((j.gen_changes || []).map(g => row(`${(CODES[g.name] || [g.name])[0]} · ${ago(g.ts_ms / 1000)}`, esc(String(g.source || '').replace(/_/g, ' ')))).join('') || '<div class="k">none</div>'));
+ const PS = {running: 'ok b', blocked: 'r', 'not started': 'k'};
+ html('nsPh', (j.phases || []).map(p => `<tr><td class="b">${esc(p.id)}</td><td>${esc(p.name)}<div class="k">${esc(p.note)}</div></td><td class="${PS[p.status] || ''}">${esc(String(p.status).toUpperCase())}</td></tr>`).join(''));
+ html('nsMs', (j.milestones || []).map(m => { const ms = Date.parse(m.utc), dt = (ms - now) / 1000; return `<tr><td>${esc(m.local)}</td><td>${esc(m.what)}</td><td class="${m.done ? 'ok' : dt > 0 ? '' : 'am'}">${m.done ? 'DONE' : dt > 0 ? 'IN ' + dur(dt).toUpperCase() : 'DUE · RESULT PENDING'}</td></tr>`; }).join(''));
+ html('nsPend', (j.pending_approval || []).map(p => `<div class="row"><span class="am">◆</span><span>${esc(p)}</span></div>`).join(''));
+ // CHG-2026-073: soak run 2 summary (static, not authoritative)
+ const sk = j.soak; $('nsSoak').style.display = sk ? '' : 'none';
+ if (sk) {
+  html('nsSoakApps', (sk.top || []).map(a => `<tr><td class="b">${esc((CODES[a.name] || [''])[0])}</td><td>${esc(a.name)}${a.incarnations > 1 ? ` <span class="k">x${a.incarnations}</span>` : ''}</td><td class="n">${by(a.up)}</td><td class="n">${by(a.down)}</td></tr>`).join('') +
+   `<tr><td></td><td class="k">${n(sk.others_count)} others</td><td class="n k">${by(sk.others_up)}</td><td class="n k">${by(sk.others_down)}</td></tr>`);
+  html('nsSoakAppsN', esc(sk.apps_note));
+  html('nsSoakTot', row('NAS NIC in', by(sk.nic_rx)) + row('NAS NIC out', by(sk.nic_tx)) + row('Container bytes with no proven owner', by(sk.unattributed)) + row('Gaps (counting refused)', n(sk.gaps)) + row('Bytes not placed in a single day', by(sk.unplaced)));
+  html('nsSoakDays', (sk.days || []).map(d => `<tr><td>${esc(d.day)}${d.partial ? ' <span class="k">partial</span>' : ''}</td><td class="n">${by(d.rx)}</td><td class="n">${by(d.tx)}</td></tr>`).join(''));
+  html('nsSoakN', esc(sk.note));
+ }
+}
 
 requestAnimationFrame(frame);
 if (KIOSK) {
- const ROT = ['overview', 'net', 'media', 'pipeline', 'medic', 'zerodark', 'intel'], DWELL = (+Q.get('dwell') || 25) * 1000; let ki = 0, k0 = performance.now();
+ const ROT = ['overview', 'net', 'media', 'pipeline', 'medic', 'intel'], DWELL = (+Q.get('dwell') || 25) * 1000; let ki = 0, k0 = performance.now();
  setInterval(() => { ki = (ki + 1) % ROT.length; k0 = performance.now(); setTab(ROT[ki]); window.scrollTo(0, 0); }, DWELL);
  (function kb() { $('kbar').style.width = Math.min(100, 100 * (performance.now() - k0) / DWELL) + '%'; requestAnimationFrame(kb); })();
 }

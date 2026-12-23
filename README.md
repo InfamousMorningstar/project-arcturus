@@ -14,7 +14,7 @@
 
 <br/>
 
-![TrueNAS](https://img.shields.io/badge/TrueNAS-26.0-0095D5?style=for-the-badge&logo=truenas&logoColor=white)
+![TrueNAS](https://img.shields.io/badge/TrueNAS-27.0-0095D5?style=for-the-badge&logo=truenas&logoColor=white)
 ![ZFS](https://img.shields.io/badge/ZFS-RAIDZ2-2A2A2A?style=for-the-badge&logo=openzfs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-30%2B_containers-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -53,6 +53,7 @@
 - [Architecture](#%EF%B8%8F-architecture)
 - [ARCTURUS: the dashboard](#%EF%B8%8F-arcturus-the-dashboard)
 - [AEGIS: the AI watch officer](#%EF%B8%8F-aegis-the-ai-watch-officer)
+- [NET SIGINT: who ate the bandwidth](#-net-sigint-who-ate-the-bandwidth)
 - [Operation ZERODARK](#-operation-zerodark)
 - [Callsigns](#-callsigns)
 - [Incidents I'm weirdly proud of](#-incidents-im-weirdly-proud-of)
@@ -139,9 +140,25 @@ flowchart LR
 A single-file, zero-framework web dashboard styled like a military ops center, because if I'm going to stare at server stats, it should feel like I'm about to launch something.
 
 - **Live data:** a Python collector (`arcturus/collector/live.py`) samples the system every 2 s and pushes it to the page over **Server-Sent Events**, with polling as a fallback. "Live" means *measured*, never estimated; anything estimated is labelled `≈`.
-- **Tabs:** Overview · Network · Media · Intel · Pipeline · Comms · Convoy · Units · Medic · ZERODARK.
+- **Tabs:** Overview · Network · Media · Intel · Pipeline · Comms · Convoy · Units · Medic · NET SIGINT. (The ZERODARK tab retired once the migration finished; RIP.)
+- **Measured, not guessed:** the tank tile used to show a "tank full by…" forecast from a linear fit. A big cleanup made the slope go negative and it cheerfully reported "NOT GROWING". It now shows measured used % plus real 24 h / 7 d deltas from `zfs`, no extrapolation.
 - **Covers:** CPU/RAM/ARC, ZFS txg stalls, per-drive SMART "medic" checks, VPN + leak status, Tailscale peers, Plex/Jellyfin streams, the *arr import pipeline, 24 h / 7 d / 30 d history with true peaks, and day/night/auto themes in matte colours.
 - **Wall mode** (`?kiosk=1`) rotates the tabs with big text for a spare screen.
+
+## 📶 NET SIGINT: who ate the bandwidth
+
+I wanted three answers: how much each app uploads and downloads, which user burns the most data each month, and what the whole server moves per month. Measured exactly. No estimates, no "about", no interpolation.
+
+Turns out that's hard. Container counters reset on restart, interface indexes get reused, Tailscale in userspace mode doesn't give per-peer bytes, and the classic monitoring stacks happily extrapolate the gaps for you. So NET SIGINT ([`netsigint/`](netsigint/)) is its own small accounting engine:
+
+- **A byte counts only with proof** that the counter is still the same one (boot id + network namespace + interface index). Anything else is an explicit gap, shown as a gap.
+- **Fail closed:** out-of-order samples get quarantined, counter rollbacks get held, and a closed gap can never be quietly "fixed" later.
+- **Exact months:** periods use a pinned time zone database, so the host's clock settings never decide where a month ends. (Alberta stopped changing clocks in 2026, which promptly broke half the assumptions everywhere.)
+- **SQLite, one transaction per batch:** a crash loses nothing and double-counts nothing. 152 tests cover replay, `kill -9` recovery and fixture scenarios.
+
+**Status:** Phase 1. A 72-hour live soak on the NAS passed (51,615 cycles, flat CPU). Spoiler from the soak: qBittorrent sent ~96% of everything that left the box. Per-user and monthly reports are next, so the dashboard still labels its numbers "not authoritative".
+
+Built as a two-model job: ChatGPT drafted most modules from my specs, and Claude reviewed every slice: it ran the tests, did mutation checks, and caught ChatGPT insisting Alberta still goes to UTC−7 in winter.
 
 ## 🛡️ AEGIS: the AI watch officer
 
@@ -253,9 +270,13 @@ project-arcturus/
 ├── aegis/                  # the AI watch officer
 │   ├── app/digest.py           # raw data → typed facts (+ quarantined text)
 │   ├── app/guard.py            # action menu, evidence check, rate limits, shadow lock
-│   ├── app/brain.py            # Haiku loop, Telegram bot, morning brief, spend caps
+│   ├── app/brain.py            # Haiku loop, Telegram bot, morning brief, spend caps, read-only tools
+│   ├── app/memory.py           # long-term memory: SQLite FTS5 over events, vault notes, release notes
 │   ├── build/Dockerfile · compose.yml
 │   └── add-secret.sh           # paste keys with hidden input
+├── netsigint/              # exact per-container traffic accounting (Phase 1)
+│   ├── netsigint/              # engine, SQLite store, Linux adapters, collector
+│   └── tests/                  # 152 tests (pytest)
 └── ops/pia-watchdog.sh     # VPN self-healing cron
 ```
 
@@ -274,7 +295,8 @@ Found something I missed? Open an issue, or better, tell me privately.
 - [x] Live ops dashboard with SSE
 - [x] AEGIS phase 1: shadow mode, Telegram, morning brief
 - [ ] AEGIS phase 2: tool-less "reader" for untrusted text, track-record scoring, promotion requests
-- [ ] AEGIS learns from my ops vault (incident history, runbooks)
+- [x] AEGIS learns from my ops vault (incident history, runbooks, app release notes)
+- [ ] NET SIGINT: per-app, per-user and monthly traffic, measured exactly (Phase 1 in progress)
 - [ ] Real 3-2-1 backups (today: 2-2-1, a weekly encrypted cloud copy of photos + configs)
 - [ ] UPS with clean auto-shutdown
 - [ ] New chassis: Jonsbo N5 · i5-14500 · 12 bays

@@ -5,7 +5,7 @@
 #   data.json     every 1 s   fast metrics (also pushed live over SSE on :7577/stream)
 #   ext.json      every <=5 s  medic, pipeline, events, intel, network
 #   history.json  every 60 s  24 h of 1-min averages + 24 h temps
-#   history30.json every 15 min 30 days of 15-min averages + pool size (forecast)
+#   history30.json every 15 min 30 days of 15-min averages + pool size + measured tank used/avail (CHG-2026-060)
 # NEVER put credentials in any output. Optional keys file (root 600): keys.json {"jellyfin": "..."}
 import json, os, re, subprocess, threading, time, urllib.request, urllib.parse, datetime
 from collections import Counter, deque
@@ -394,6 +394,9 @@ for k in LONG_KEYS:
     for s in ('_max', '_min'): HL[k + s] = ([None] * len(HL['t']) + HL.get(k + s, []))[-len(HL['t']):] if HL['t'] else HL.get(k + s, [])
 H30 = loadstate('history30', {})
 H30.setdefault('t', []); H30.setdefault('pool_alloc', []); H30.setdefault('pool_size', None)
+# CHG-2026-060: usable bytes from zfs (same as the TrueNAS UI), padded with None to line up with 't'
+for k in ('tank_used', 'tank_avail'): H30[k] = ([None] * len(H30['t']) + H30.get(k, []))[-len(H30['t']):] if H30['t'] else H30.get(k, [])
+H30.pop('forecast', None)
 for k in LONG_KEYS: H30.setdefault(k, [])
 for k in LONG_KEYS:
     for s in ('_max', '_min'): H30[k + s] = ([None] * len(H30['t']) + H30.get(k + s, []))[-len(H30['t']):] if H30['t'] else H30.get(k + s, [])
@@ -426,6 +429,7 @@ def flush_long():
     savestate('history', snap); wjson(WWW + '/history.json', snap)
 def flush30():
     p = sh('zpool list -Hp -o size,alloc tank').split()
+    u = sh('zfs get -Hp -o value used,available tank').split()
     with L:
         H30['t'].append(int(time.time())); H30['t'] = H30['t'][-2880:]
         for k in LONG_KEYS:
@@ -436,16 +440,21 @@ def flush30():
         if len(p) == 2: H30['pool_size'] = int(p[0]); H30['pool_alloc'].append(int(p[1]))
         else: H30['pool_alloc'].append(None)
         H30['pool_alloc'] = H30['pool_alloc'][-2880:]
-        # forecast: linear fit over the last 7 days of pool allocation
-        pts = [(t, a) for t, a in zip(H30['t'][-672:], H30['pool_alloc'][-672:]) if a]
-        fc = None
-        if len(pts) >= 8 and H30['pool_size']:
-            n = len(pts); mt = sum(t for t, _ in pts) / n; ma = sum(a for _, a in pts) / n
-            den = sum((t - mt) ** 2 for t, _ in pts)
-            slope = sum((t - mt) * (a - ma) for t, a in pts) / den if den else 0
-            free = H30['pool_size'] * 0.9 - pts[-1][1]   # "full" = 90 % (ZFS gets slow past that)
-            fc = {'bytes_per_day': slope * 86400, 'span_days': round((pts[-1][0] - pts[0][0]) / 86400, 2), 'full90_ts': (pts[-1][0] + free / slope) if slope > 0 else None}
-        H30['forecast'] = fc
+        # CHG-2026-060: measured only. No fit, no extrapolation.
+        ok = len(u) == 2 and u[0].isdigit() and u[1].isdigit()
+        H30['tank_used'].append(int(u[0]) if ok else None); H30['tank_used'] = H30['tank_used'][-2880:]
+        H30['tank_avail'].append(int(u[1]) if ok else None); H30['tank_avail'] = H30['tank_avail'][-2880:]
+        pts = [(t, a) for t, a in zip(H30['t'], H30['tank_used']) if a is not None]
+        def _delta(h):
+            # newest real sample minus the newest real sample taken at least h hours earlier (7.5 min grace)
+            if len(pts) < 2: return None
+            lt, lu = pts[-1]; old = [x for x in pts if x[0] <= lt - h * 3600 + 450]
+            if not old: return None
+            ot, ou = old[-1]
+            return {'bytes': lu - ou, 'from_ts': ot, 'to_ts': lt}
+        H30['tank'] = {'used': H30['tank_used'][-1], 'avail': H30['tank_avail'][-1], 'ts': H30['t'][-1],
+                       'd24': _delta(24), 'd7': _delta(168), 'since_ts': pts[0][0] if pts else None} if ok else None
+        H30.pop('forecast', None)
         snap = json.loads(json.dumps(H30))
     savestate('history30', snap); wjson(WWW + '/history30.json', snap)
 

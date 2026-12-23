@@ -16,5 +16,5 @@ services:
       - /mnt/app-pool/config/aegis/app:/app:ro
       - /mnt/app-pool/config/aegis/data:/data
       - /mnt/app-pool/config/aegis/secrets:/secrets:ro
-    mem_limit: 256m
+    mem_limit: 512m
     cpus: 0.5
